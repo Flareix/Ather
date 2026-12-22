@@ -85,8 +85,8 @@ button{font:inherit;color:inherit}
 .edge[hidden]{display:none}   /* the hidden attribute wins over the display above, as .victory[hidden] does for the card (i.FRO8) */
 .edge:hover{background:rgba(9,45,105,.34)}
 .edge svg{width:15px;height:15px}
-.edge-dark{background:rgba(255,255,255,.55);border-color:rgba(27,58,92,.25);color:var(--ink)}
-.edge-dark:hover{background:rgba(255,255,255,.8)}
+.edge-dark,body:not(.lit-phase) #aether .edge-bottom{background:rgba(255,255,255,.55);border-color:rgba(27,58,92,.25);color:var(--ink)}
+.edge-dark:hover,body:not(.lit-phase) #aether .edge-bottom:hover{background:rgba(255,255,255,.8)}   /* i.FF46 (v74.175), a first draft: by day the aether's bottom button takes the roots' darker style, over the white cloud sea */
 .edge-top{margin-top:16px}
 .edge-bottom{margin-bottom:34px}
 
@@ -337,7 +337,11 @@ fieldset{border:0;margin:0 0 22px;padding:0;min-width:0}
 .seg label{cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;border:1.5px solid #B9D3B5;background:rgba(255,255,255,.65);font-size:16px}
 .seg label small{font-size:13px;opacity:.75}
 .seg input:checked+label{background:#24486E;border-color:#24486E;color:#fff}
-.seg input:disabled+label{opacity:.55;cursor:default}   /* a choice that can't be taken looks it, as the app's disabled buttons (.btn:disabled; p.PS7) */
+.seg input:disabled+label{opacity:.55;cursor:default}
+.remind-set select{font:inherit;font-size:16px;color:#24486E;background-color:rgba(255,255,255,.65);border:1.5px solid #B9D3B5;border-radius:999px;padding:6px 38px 6px 14px;margin-top:8px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2324486E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px}   /* v74.164 (the user's word of December 3): the reminder's dropdown in the page's own type and pill look, as the .seg pills above */
+.remind-set select:focus-visible{outline:2px solid #24486E;outline-offset:2px}
+@supports (appearance: base-select){.remind-set select,.remind-set select::picker(select){appearance:base-select}.remind-set select::picker-icon{display:none}.remind-set select::picker(select){font:inherit;color:#24486E;background:#fff;border:1.5px solid #B9D3B5;border-radius:16px;padding:6px;margin-top:4px;box-shadow:0 10px 24px -8px rgba(0,20,60,.35)}.remind-set option{border-radius:999px;padding:6px 14px}.remind-set option::checkmark{display:none}.remind-set option:checked{background:#24486E;color:#fff}}   /* where the browser allows a styled opened list (Chrome-based browsers since version 135), the same look; elsewhere the system's list */
+   /* a choice that can't be taken looks it, as the app's disabled buttons (.btn:disabled; p.PS7) */
 .seg input:focus-visible+label{outline:2.5px solid var(--gold);outline-offset:2px}
 .f-err{color:#9E2F4D;font-style:italic;text-align:center;margin:0 0 -10px}
 .f-err:empty{display:none}
@@ -688,10 +692,11 @@ html.perf-nobg #firm-bg,html.perf-nobg #aether-bg,html.perf-nobg #roots-bg,html.
 .aether-sea{width:100%}
 .aether-body.ready,.aether-sea.ready{opacity:1}
 .aether-mist,.aether-light{position:absolute;inset:0;z-index:2;pointer-events:none}
+/* i.FF46 (v74.175), a first draft for the user's look: the mist and the light thin out at the aether's foot, so the bottom edge button stands clear of them; since v74.178 (i.FF57) without a mask, which slowed every tall sky's painting: the light's colours below fade by their own gradients, the mist's picture where it is painted */
 .aether-mist{background:center/100% 100% no-repeat;opacity:0}
 .aether-light i{position:absolute;inset:0;opacity:0}
-.aether-light .cool{background:rgb(var(--light-cool,160,190,255))}
-.aether-light .warm{background:rgb(var(--light-warm,255,214,172))}
+.aether-light .cool{background:linear-gradient(to bottom,rgb(var(--light-cool,160,190,255)) calc(100% - var(--foot-fade-from)),rgba(var(--light-cool,160,190,255),0) calc(100% - var(--foot-fade-to)))}
+.aether-light .warm{background:linear-gradient(to bottom,rgb(var(--light-warm,255,214,172)) calc(100% - var(--foot-fade-from)),rgba(var(--light-warm,255,214,172),0) calc(100% - var(--foot-fade-to)))}
 .no-mist .aether-mist,.no-light .aether-light{display:none}
 .aether-flat{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}
 .sky-flat .aether-flat{display:block}
@@ -882,7 +887,8 @@ function dtf(locale, opts){
 const fmtDate = ts => dtf(undefined, { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(ts));
 const fmtShort = ts => dtf(undefined, { month: 'short', day: 'numeric' }).format(new Date(ts));
 const fmtMonth = ts => dtf(undefined, { month: 'long', year: 'numeric' }).format(new Date(ts));
-const levelOf = xp => Math.floor(xp / 100) + 1;
+const XP_LEVEL = 100;   // fixed: the XP a level takes (i.FF41, v74.175)
+const levelOf = xp => Math.floor(xp / XP_LEVEL) + 1;
 const rankOf = l => RANKS[Math.min(l - 1, RANKS.length - 1)];
 const questXP = q => (DIFF[q.difficulty] || DIFF.climb).xp;
 const getQ = id => state.quests.find(q => q.id === id);
@@ -922,6 +928,7 @@ function coreWords(raw){
 let state = null;
 let canSave = true, unreadable = 0, held = false, refused = false, syncUnsaved = false;   // SL1 (v74.10): an unreadable stored world: 1 copied aside, 2 held (no room for the copy: never saved over); SL14 (v74.62): refused, the browser refused to read the world, held as well
 const HELD_SAY = "Your saved world couldn't be read, and there's no room to keep a copy of it, so this page won't save over it: nothing new is saved until there's room. Settings can download it.";
+const NOTICE_EVERY_MS = 300000;   // fixed: the held and refused notices said again at a change at most every five minutes (SL1, SL14), a design value named once (i.FF36, v74.175)
 const REFUSED_SAY = "Your saved world couldn't be read, so this page won't save over it: nothing new is saved here.";   // SL14 (v74.62): the held notice's own words, the parts that hold when the browser refuses the read
 const ui = {
   zone: 1, journal: null, draft: null, confirm: null, colorOpen: null, newCatOpen: false,
@@ -1064,6 +1071,7 @@ const STORE_KEY = 'aether-store';   // fixed: the store's switch, a device key n
 const STORE_DB = { name: 'aether-quests-db', version: 1 };   // fixed: the database's name and version, named once (a version step adds stores and never removes them)
 const STORE_NAMES = { quests: 'store-quests', islands: 'store-islands', xp: 'store-xp', deleted: 'store-deleted', world: 'store-world', kept: 'store-kept' };   // fixed: the record layout's stores and the kept one (plans/2026-11-16_0401_stopping-points-1/layout.md), each name never one of the world format's own field names
 const STORE_WORLD_RECORD = 'world';   // fixed: the key of the world's own record in its store, its one record (p.IX36: named once here, read from the build by the tests that write it)
+const STORE_SAVED_FIELD = 'store-saved';   // fixed: the field of the database's world record that marks its last save (the saving tab's id and its count), so a tab can tell another saved since it last read or wrote the database (i.FF15, v74.176), prefixed as the order field is
 const STORE_ORDER_FIELD = 'store-order';   // fixed: the field of the database's world record that keeps the world's own order of its quests (p.IX30), prefixed as the stores are so it is never a field of the world itself
 const STORE_MOVED_FIELD = 'store-moved';   // fixed: the field of the database's world record that marks the world as moved there from Web Storage, its value the move's time (item 13, Phase 3), prefixed as the stores are
 const moveToldKey = () => STORE_KEY + '-move-told-' + storeName();   // p.MO36 (v74.84): a device key: the move's fallback said once on this device, for this database, until a move succeeds
@@ -1073,6 +1081,7 @@ const tellKey = () => STORE_KEY + '-tell-' + storeName();   // p.TS11 (v74.98): 
 const MOVE_FALLBACK_SAY = "Your world couldn't be moved into this browser's database, so it stays where it was and is saved there as before. The move will be tried again the next time the app opens.";   // item 13, Phase 3: the move's fallback, told once (the card's decision 2: if IndexedDB fails, the app runs on Web Storage and says so)
 const STORE_FALLBACK_SAY = 'Aether Quests: the database could not be opened, so the world stays in Web Storage';
 let storeDb = null;   // the open database while the switch is on, or null
+let failedNames = null, normalizedNames = null, lastSaved = null, saveCount = 0;   // i.FF62 (v74.180): normalizedNames, the stored quests the start's normalize() changed, named in the next save   // i.FF3, i.FF15 (v74.176): the names a failed named save carried, written again by the next named save, which merges them; the database's last save as this tab last wrote or read it (its mark), and this tab's count of its own saves
 let storeHolds = false;   // whether the database holds the world: until it does, its first save is written whole
 let storeMoved = null;   // the move's mark (its time) while the database's world carries one: written with every save once set (item 13, Phase 3)
 const storeName = () => DEV ? STORE_DB.name + '-dev' : STORE_DB.name;   // p.IX18: the test tools' own database, named in this one place
@@ -1083,7 +1092,7 @@ function openStore(name){   // resolves to the database, made with every store o
   return new Promise(done => {
     let q; try { q = indexedDB.open(name, STORE_DB.version); } catch (e) { done(null); return; }
     q.onupgradeneeded = () => { const db = q.result; Object.values(STORE_NAMES).forEach(s => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s); }); };
-    q.onsuccess = () => done(q.result); q.onerror = () => done(null); q.onblocked = () => done(null);
+    q.onsuccess = () => { const db = q.result; db.onversionchange = () => { try { db.close(); } catch (e) {} if (storeDb === db) storeDb = null; enterReadOnly(); }; done(db); }; q.onerror = () => done(null); q.onblocked = () => done(null);   // i.FF4 (v74.175): a later build raising the version is let through: this tab closes its connection, stops saving there and says a newer version is open
   });
 }
 const STORE_EMPTY_SAY = 'Aether Quests: the database holds no world yet, so the world in Web Storage opens';
@@ -1103,6 +1112,7 @@ const refusedOf = p => { const out = [], add = (list, store, ok) => (Array.isArr
 let storeKept = [];   // the records kept aside in the database (p.IX31): read once the world has arrived, and after a removal, for Settings' offer to download or remove them
 function readKept(db){ return new Promise(done => { try { const r = db.transaction([STORE_NAMES.kept], 'readonly').objectStore(STORE_NAMES.kept).getAll(); r.onsuccess = () => done(r.result || []); r.onerror = () => done([]); } catch (e) { done([]); } }); }   // each kept record with its store, its key and its value; [] when the store can't be read
 function dropKeptRecords(db){ return new Promise(done => { try { const t = db.transaction([STORE_NAMES.kept], 'readwrite'); t.objectStore(STORE_NAMES.kept).clear(); t.oncomplete = () => done(true); t.onerror = () => done(false); t.onabort = () => done(false); } catch (e) { done(false); } }); }   // Settings' Remove for them, in one transaction
+function savedMarkOf(db){ return new Promise(done => { try { const g = db.transaction([STORE_NAMES.world], 'readonly').objectStore(STORE_NAMES.world).get(STORE_WORLD_RECORD); g.onsuccess = () => done((g.result || {})[STORE_SAVED_FIELD] || null); g.onerror = () => done(null); } catch (e) { done(null); } }); }   // i.FF15 (v74.176): the database's last save as its world record marks it; null when it can't be read
 function readNamed(db, ids){   // v74.144 (p.TS15's remainder): the quests a message names, each by its key, and every other store of the record layout but the kept one whole (each save rewrites them, being small), in one read-only transaction, in readStore()'s form; null on any failure
   return new Promise(done => {
     try {
@@ -1118,9 +1128,10 @@ function worldFromRecords(r){   // the records put back into the world load() re
   const pairs = n => { const x = r[n]; return Object.fromEntries((x.keys || []).map((k, i) => [k, x.values[i]])); };
   storeUnusable = [];
   const usable = (n, ok) => { const x = r[n], out = []; (x.values || []).forEach((v, i) => { if (ok(v)) out.push(v); else storeUnusable.push({ store: n, key: (x.keys || [])[i], value: v }); }); return out; };
-  const fields = Object.assign({}, own), order = fields[STORE_ORDER_FIELD]; delete fields[STORE_ORDER_FIELD]; storeMoved = fields[STORE_MOVED_FIELD] || null; delete fields[STORE_MOVED_FIELD];   // the move's mark kept beside the world, never in it (item 13, Phase 3)
+  const fields = Object.assign({}, own), order = fields[STORE_ORDER_FIELD]; delete fields[STORE_ORDER_FIELD]; storeMoved = fields[STORE_MOVED_FIELD] || null; delete fields[STORE_MOVED_FIELD]; lastSaved = fields[STORE_SAVED_FIELD] || null; delete fields[STORE_SAVED_FIELD];   /* i.FF15 (v74.176): the last save's mark known, and kept out of the world */   // the move's mark kept beside the world, never in it (item 13, Phase 3)
   const at = new Map((Array.isArray(order) ? order : []).map((id, i) => [id, i])), place = q => at.has(q.id) ? at.get(q.id) : at.size;   // p.IX30: the quests back in the world's own order, kept with its record; any it doesn't name after them, in the database's order
-  return Object.assign(fields, { quests: usable(STORE_NAMES.quests, questUsable).sort((a, b) => place(a) - place(b)), categories: usable(STORE_NAMES.islands, islandUsable), xpBy: pairs(STORE_NAMES.xp), deleted: pairs(STORE_NAMES.deleted) });
+  const dels = pairs(STORE_NAMES.deleted);   // i.FF19 (v74.176): a quest record a newer deletion names left out of the world, as a merge leaves it
+  return Object.assign(fields, { quests: usable(STORE_NAMES.quests, questUsable).filter(q => !(+dels[q.id] >= (+q.updated || 0))).sort((a, b) => place(a) - place(b)), categories: usable(STORE_NAMES.islands, islandUsable), xpBy: pairs(STORE_NAMES.xp), deleted: pairs(STORE_NAMES.deleted) });
 }
 const STORE_KEPT_SAY = "Aether Quests: records the world couldn't use were kept aside in the database, and the rest of the world opened:";
 function keepRecords(db, list){   // those records moved into the kept store in one transaction, each with its store, its key and its value; resolves either way
@@ -1133,33 +1144,38 @@ function keepRecords(db, list){   // those records moved into the kept store in 
   });
 }
 
+function newerQuest(s, q){   // i.FF3 (v74.176): the stored copy of one quest and this tab's, merged by mergeStates()' own rules (field times, each step's own time); this tab's copy on any failure
+  try { const c = [...new Set([q.categoryId, s.categoryId])].map(id => ({ id })), m = mergeStates({ quests: [s], categories: c, deleted: {} }, { quests: [q], categories: c, deleted: {} }); return (m.quests || []).find(x => x.id === q.id) || q; } catch (e) { return q; }
+}
 function writeRecords(db, w, ids, guard){   // guard (p.MO3, v74.87): the move's whole save written only if no other tab's move has marked the database since this start's read, else nothing written and 'taken'; one read-write transaction (p.IX6): a named save (ids) puts its quests and deletes the records of deleted ones; a whole save (no ids) clears the stores first, the kept one aside (p.IX15); the islands, the ledger, the deletions and the world's own record are rewritten either way, being small
   return new Promise((done, fail) => {
     try {
       const S = STORE_NAMES, names = closing ? [S.quests, S.islands, S.deleted, S.world] : [S.quests, S.islands, S.xp, S.deleted, S.world], t = db.transaction(names, 'readwrite'), st = n => t.objectStore(n);
       const plain = x => JSON.parse(JSON.stringify(x));   // each record as the world's text would hold it   /* v74.110 (p.ON18): the close's save leaves the XP store as stored */
-      const own = plain(w); delete own.quests; delete own.categories; delete own.xpBy; delete own.deleted;
-      let taken = false, thrown = null, devAsked = null, xpWrote = null;   // devAsked, xpWrote (Phase 4, v74.91, p.CB29): the device's ledger total read and written in this transaction
+      const own = plain(Object.fromEntries(Object.entries(w).filter(([k]) => k !== 'quests' && k !== 'categories' && k !== 'xpBy' && k !== 'deleted')));   /* v74.188 (i.FF47): the world's own fields copied, never the whole world */ const mark = TAB + ':' + (++saveCount);   // i.FF15 (v74.176): this save's mark
+      let taken = false, thrown = null, devAsked = null, xpWrote = null; const safely = f => () => { try { f(); } catch (e) { thrown = e; try { t.abort(); } catch (_) {} } };   /* i.FF50 (v74.176): a write refused inside a read's callback caught there, as v74.88's guard catches it, so the save fails as one and no error goes unhandled */   // devAsked, xpWrote (Phase 4, v74.91, p.CB29): the device's ledger total read and written in this transaction
       const fill = () => {   // p.MO3 (v74.87): the writes themselves, in their order, at once or once the guard has found the database free
       if (!ids){ devAsked = (!closing && xpSeen !== null && w.xpBy && w.xpBy[DEVICE]) ? st(S.xp).get(DEVICE) : null; names.forEach(n => st(n).clear()); w.quests.forEach(q => st(S.quests).put(plain(q), q.id)); }   // v74.94: a whole save sums the device's total too, read before the clear
       else {
         const byId = new Map(w.quests.map(q => [q.id, q]));
         const ownAsked = closing ? null : st(S.world).get(STORE_WORLD_RECORD);   /* v74.110 (p.ON18): no read in the close's save, so it lands as the page goes */   // p.IX28 (v74.74): asked before this save's own writes; a database emptied while the page runs (site data cleared, storage evicted) holds no world, and then every quest is written, not only the named ones
-        if (ownAsked) ownAsked.onsuccess = () => { if (ownAsked.result === undefined) w.quests.forEach(q => st(S.quests).put(plain(q), q.id)); };
-        ids.forEach(id => { if (id == null) return; const q = byId.get(id); if (q) st(S.quests).put(plain(q), id); else st(S.quests).delete(id); });
-        Object.keys(w.deleted || {}).forEach(k => { if (!k.startsWith('cat:')) st(S.quests).delete(k); });
+        if (ownAsked) ownAsked.onsuccess = safely(() => { if (ownAsked.result === undefined) w.quests.forEach(q => st(S.quests).put(plain(q), q.id)); });   // i.FF50
+        const mine = w.deleted || {}, put = (gone, id) => { if (id == null) return; const q = byId.get(id), t = gone[id]; if (!q || (t !== undefined && (!(id in mine) || t >= (+q.updated || 0)))){ st(S.quests).delete(id); return; } if (closing){ st(S.quests).put(plain(q), id); return; } const had = st(S.quests).get(id); had.onsuccess = safely(() => { const s = had.result; st(S.quests).put(plain(s && s.id === id ? newerQuest(s, q) : q), id); }); };   // i.FF3, i.FF19 (v74.176): each named record merged with the stored one in this save's own transaction (none read at the close, p.ON18); a record a stored deletion names that this tab never heard of, or names after this copy's last change, deleted, not written back
+        if (closing){ ids.forEach(id => put(mine, id)); Object.entries(mine).forEach(([k, v]) => st(S.deleted).put(plain(v), k)); }   // i.FF19: the close writes its own deletions over the stored ones, clearing none, and reads nothing (p.ON18)
+        else { const dk = st(S.deleted).getAllKeys(), dv = st(S.deleted).getAll(); dv.onsuccess = safely(() => { const gone = Object.assign({}, mine); (dk.result || []).forEach((k, i) => { const v = +dv.result[i] || 0; if (!(gone[k] >= v)) gone[k] = v; }); ids.forEach(id => put(gone, id)); Object.entries(gone).forEach(([k, v]) => st(S.deleted).put(plain(v), k)); }); }   // i.FF19 (v74.176): the stored deletions read and kept beside this tab's, the newer time of each
+        Object.keys(w.deleted || {}).forEach(k => { if (k.startsWith('cat:')) return; const q = byId.get(k); if (q && !(+w.deleted[k] >= (+q.updated || 0))) return; st(S.quests).delete(k); });   // i.FF61 (v74.179): a quest this world still holds, edited after its deletion (a later edit a merge kept, as mergeStates keeps the quest), keeps its record
         devAsked = (!closing && xpSeen !== null && w.xpBy && w.xpBy[DEVICE]) ? st(S.xp).get(DEVICE) : null;   // Phase 4 (v74.91, p.CB29): the device's stored total, read before the clear
-        (closing ? [S.islands, S.deleted] : [S.islands, S.xp, S.deleted]).forEach(n => st(n).clear());
+        (closing ? [S.islands] : [S.islands, S.xp]).forEach(n => st(n).clear());   // i.FF19 (v74.176): the deletions' store no longer cleared by a named save; its marks kept and merged above
       }
       (w.categories || []).forEach(c => st(S.islands).put(plain(c), c.id));
       if (!closing) Object.entries(w.xpBy || {}).forEach(([k, v]) => { if (!(devAsked && k === DEVICE)) st(S.xp).put(plain(v), k); });   /* v74.110 (p.ON18): at the close the XP store is left as stored; a click's gain rides its journal */
-      if (devAsked) devAsked.onsuccess = () => { const had = devAsked.result, d = w.xpBy[DEVICE], mine = +d.v || 0, total = (had && isFinite(+had.v) ? +had.v : xpSeen) + (mine - xpSeen); xpWrote = { mine, total }; st(S.xp).put({ v: total, t: Math.max(+(had && had.t) || 0, +d.t || 0) }, DEVICE); if (total !== mine){ own.xp = Math.max(0, Math.round((+own.xp || 0) + total - mine)); st(S.world).put(own, STORE_WORLD_RECORD); } };   // this tab's gain since it last saw the total, added to what the database holds now; the world record's own XP field moved with it (v74.92)
-      Object.entries(w.deleted || {}).forEach(([k, v]) => st(S.deleted).put(plain(v), k));
-      own[STORE_ORDER_FIELD] = (w.quests || []).map(q => q.id); if (storeMoved) own[STORE_MOVED_FIELD] = storeMoved; st(S.world).put(own, STORE_WORLD_RECORD);   // p.IX30: the world's own order of its quests kept with its record
+      if (devAsked) devAsked.onsuccess = safely(() => { const had = devAsked.result, d = w.xpBy[DEVICE], mine = +d.v || 0, total = (had && isFinite(+had.v) ? +had.v : xpSeen) + (mine - xpSeen); xpWrote = { mine, total }; st(S.xp).put({ v: total, t: Math.max(+(had && had.t) || 0, +d.t || 0) }, DEVICE); if (total !== mine){ own.xp = Math.max(0, Math.round((+own.xp || 0) + total - mine)); st(S.world).put(own, STORE_WORLD_RECORD); } });   // i.FF50: its write caught; this tab's gain since it last saw the total, added to what the database holds now; the world record's own XP field moved with it (v74.92)
+      if (!ids) Object.entries(w.deleted || {}).forEach(([k, v]) => st(S.deleted).put(plain(v), k));   // a whole save's deletions; a named save's are written above (i.FF19, v74.176)
+      own[STORE_ORDER_FIELD] = (w.quests || []).map(q => q.id); if (storeMoved) own[STORE_MOVED_FIELD] = storeMoved; own[STORE_SAVED_FIELD] = mark; st(S.world).put(own, STORE_WORLD_RECORD);   // p.IX30: the world's own order of its quests kept with its record
       };
       if (guard && !ids){ const asked = st(S.world).get(STORE_WORLD_RECORD); asked.onsuccess = () => { const cur = asked.result; if (cur && cur[STORE_MOVED_FIELD]){ taken = true; try { t.abort(); } catch (e) {} } else { try { fill(); } catch (e) { thrown = e; try { t.abort(); } catch (_) {} } } }; }   /* v74.88: a write refused in the guard's callback caught there, as the unguarded path's try catches it */   // p.MO3 (v74.87): the move decided inside the database's own transaction, another tab's mark read there
       else fill();
-      t.oncomplete = () => { xpWritten(xpWrote, xpWrote || ids ? null : w); tellTabs(ids); done(); }; t.onerror = () => { if (!taken && !thrown) fail(t.error); };   /* Phase 4 (v74.89): the other tabs told once the save is written */ t.onabort = () => taken ? done('taken') : fail(thrown || t.error);
+      t.oncomplete = () => { lastSaved = mark; xpWritten(xpWrote, xpWrote || ids ? null : w); tellTabs(ids); done(); }; t.onerror = () => { if (!taken && !thrown) fail(t.error); };   /* Phase 4 (v74.89): the other tabs told once the save is written */ t.onabort = () => taken ? done('taken') : fail(thrown || t.error);
     } catch (e) { fail(e); }
   });
 }
@@ -1196,10 +1212,18 @@ function moveWorld(db, w){   // true once the database holds the world, marked, 
 function webWorld(){   // the world Web Storage holds, normalized, to merge into a database world at the start (one with no mark; since v74.82, p.MO28, a moved one too); none when it can't be read or is a newer build's
   try { const raw = worldStore.read(); if (!raw) return null; const w = normalize(JSON.parse(raw)); return w && !newerThanThis(w.savedBy) ? w : null; } catch (e) { return null; }
 }
+let copyTooBig = false;   // i.FF5 (v74.176): the way-back copy Web Storage's room can't hold (or dropped to make a journal's room), told in Settings
+let copyMarkAt = null;   // i.FF6 (v74.182): the world's mark at the last copy, so a hide tells an unchanged world without making its text
+const copyMark = s => { const M = 2147483647; let h = 7, n = 0; const add = v => { h = (h * 31 + ((+v || 0) % M)) % M; n++; }, ft = x => { const f = x.ft; if (f) for (const k in f) add(f[k]); };   // fixed: a rolling hash's modulus (2^31 - 1, so its sums stay exact in a double), seed and multiplier
+  const Q = s.quests || []; for (let i = 0; i < Q.length; i++){ const q = Q[i], O = q.objectives, g = q.gone; add(q.updated); ft(q); add(q.autoLook == null ? -1 : q.autoLook); if (O) for (let j = 0; j < O.length; j++) add(O[j].at); if (g) for (const k in g) add(g[k]); }   // v74.183: no arrays made per quest
+  for (const c of s.categories || []) { add(c.updated); ft(c); add(c.autoLook == null ? -1 : c.autoLook); }
+  const dl = s.deleted, xb = s.xpBy; if (dl) for (const k in dl) add(dl[k]); if (xb) for (const k in xb) add(xb[k] && xb[k].t);
+  return [h, n, s.nameAt || 0, s.followAt || 0, s.orderAt || 0, s.lastExport || 0, s.worldName || '', s.followId || '', !!s.seenHint, !!s.pristine, (s.categories || []).map(c => c.id).join(',')].join('|'); };   // i.FF6 (v74.182): every time the world holds (each change gets one: p.PF20), its names and flags
 let copyText = null;   // the text the way back last wrote to Web Storage's copy, so an unchanged world isn't written again (item 13, Phase 3, v74.80)
 function refreshCopy(){   // item 13, Phase 3 (v74.80): a moved world's copy in Web Storage refreshed when the page is hidden or closed, the way back for an older build (p.MO4); a write Web Storage refuses (its room) leaves the copy behind, unsaid, since the database holds the world
   if (!storeDb || !storeMoved || readOnly || held) return;
-  try { const text = JSON.stringify(state); if (text !== copyText){ worldStore.write(text); copyText = text; } } catch (e) {}
+  const mark = copyMark(state); if (copyText !== null && !pendingSave && mark === copyMarkAt) return;   // i.FF6 (v74.182): nothing changed since the last copy and no save waits: no text made of the world
+  try { const text = JSON.stringify(state); if (text !== copyText){ worldStore.write(text); copyText = text; copyTooBig = false; } copyMarkAt = mark; } catch (e) { copyText = null; copyTooBig = true; copyMarkAt = null; }   /* i.FF5 (v74.176): a copy the room can't hold no longer silent: Settings tells it */
 }
 function storeThere(idb, name){   // p.MO34 (v74.83): whether a database of this name is there, for a browser with no indexedDB.databases(): an open whose upgrade, which only a new database runs, is aborted, so nothing is made
   return new Promise(done => { let fresh = false; try { const q = idb.open(name); q.onupgradeneeded = () => { fresh = true; try { q.transaction.abort(); } catch (e) {} }; q.onsuccess = () => { try { q.result.close(); } catch (e) {} done(!fresh); }; q.onerror = () => done(false); q.onblocked = () => done(false); } catch (e) { done(false); } });
@@ -1234,6 +1258,7 @@ const worldStore = {
   keep: raw => localStorage.setItem(KEPT_KEY, raw),                       // the unreadable world kept aside (SL1)
   kept: () => localStorage.getItem(KEPT_KEY),                             // that copy read back (SL2)
   dropKept: () => localStorage.removeItem(KEPT_KEY),                      // Settings' Remove (SL10)
+  dropCopy: () => localStorage.removeItem(KEY),                           // i.FF54 (v74.177): under the database, the way-back copy dropped so a click's journal fits (journalRoom)
   journal: (tab, text) => localStorage.setItem(JOURNAL_PRE + tab, text),  // save these quests: this tab's named changes, at the click (A)
   dropJournal: tab => localStorage.removeItem(JOURNAL_PRE + tab),
   journals(){ const out = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith(JOURNAL_PRE)) out.push(k); } return out; },
@@ -1255,7 +1280,7 @@ function load(arrived){   // arrived: the world's text from the database, when t
   try { if (arrived === STORE_REFUSED) throw new Error(STORE_REFUSED_SAY); raw = arrived !== undefined ? arrived : worldStore.read(); } catch (e) { refused = true; held = true; return null; }   // SL14 (v74.62): a read the browser refuses holds the world, never taken for nothing stored
   try {
     if (!raw) return null;
-    let d = null; try { const p = JSON.parse(raw); if (arrived === undefined) webUnusable = refusedOf(p); d = normalize(p); } catch (_) {}   // p.MO24 (v74.85): Web Storage's refused records noted before normalize() drops them
+    let d = null; try { const p = JSON.parse(raw); if (arrived === undefined) webUnusable = refusedOf(p); d = normalize(p); if (arrived !== undefined && d){ const was = new Map((p.quests || []).map(q => [q.id, qSig(q)])), ch = d.quests.filter(q => was.get(q.id) !== qSig(q)).map(q => q.id); normalizedNames = ch.length ? ch : null; } } catch (_) {}   // i.FF62 (v74.180): in the database, the quests normalize() changed, so the next named save writes them   // p.MO24 (v74.85): Web Storage's refused records noted before normalize() drops them
     if (!d){ unreadable = keepAside(raw) ? 1 : 2; held = unreadable === 2; }   // SL1 (v74.10): copied aside, or held and never saved over
     return d;
   } catch (e) { return null; }
@@ -1298,10 +1323,21 @@ function newestStamp(){   // SY2 (v74.14): the newest merge time already in the 
   for (const k in (state.xpBy || {})) t = Math.max(t, fin((state.xpBy[k] || {}).t));
   return t;
 }
+function laterFromBase(w, whole){   // i.FF11 (v74.176): a whole action's world with the stored world's later changes put back, told by content against the action's base, never by stamps (a clock set back can't hide one): a quest the action left as it was takes its stored copy whole when that changed after the base; one made after the base joins; one both changed waits in later for mergeStates()' stamps; one the action removed that changed after the base merged by its stamps, so a change after the removal is kept over it (p.ON28); islands, deletions and fields by their stamps, as changedSince() gives them
+  const base = whole.base, world = Object.assign({}, whole.world, { quests: (whole.world.quests || []).slice() }), at = new Map(world.quests.map((q, i) => [q.id, i]));
+  const later = changedSince(w, whole.at); later.quests = [];
+  for (const s of (w.quests || [])){
+    const b = base[s.id], ss = hash(plainSig(s)), i = at.get(s.id);
+    if (b === ss) continue;   // unchanged since the base: the action's copy stands
+    if (i === undefined){ if (b === undefined) world.quests.push(s); else later.quests.push(s); continue; }   // made after the base, it joins; a base quest the action's world doesn't hold, changed since, by its stamps against the action's deletion (p.ON28)
+    if (hash(plainSig(world.quests[i])) === b) world.quests[i] = s; else later.quests.push(s);   // the action left it: the later copy whole; both changed it: by their stamps
+  }
+  return { world, later };
+}
 function changedSince(w, at){   // v74.113 (p.ON28): what a world holds that changed after a time, as a world mergeStates() can merge over another: islands, quests and deletions stamped after it (a quest by its newest step too), the name and the followed quest if changed after it, the XP ledger whole (merged by its own times)
   const later = { version: 2, categories: [], quests: [], deleted: {}, xpBy: w.xpBy || {} };
   for (const c of (w.categories || [])) if (fin(c.updated) > at) later.categories.push(c);
-  for (const q of (w.quests || [])){ const t = Math.max(fin(q.updated), ...(q.objectives || []).map(o => fin(o.at))); if (t > at) later.quests.push(fin(q.updated) >= t ? q : Object.assign({}, q, { updated: t })); }
+  for (const q of (w.quests || [])){ let t = fin(q.updated); for (const o of (q.objectives || [])) t = Math.max(t, fin(o.at));   /* i.FF37 (v74.175): a loop, not a spread, so a quest of any length stays under the engine's argument limit */ if (t > at) later.quests.push(fin(q.updated) >= t ? q : Object.assign({}, q, { updated: t })); }
   for (const k in (w.deleted || {})) if (fin(w.deleted[k]) > at) later.deleted[k] = w.deleted[k];
   if (fin(w.nameAt) > at){ later.worldName = w.worldName; later.nameAt = w.nameAt; }
   if (fin(w.followAt) > at){ later.followId = w.followId; later.followAt = w.followAt; }
@@ -1350,10 +1386,10 @@ function saveLocal(p){   // p: the waiting save, with the quests it names (item 
   if (readOnly) return;   // v74.17 (card 3): a world from a newer build isn't saved over
   state.savedBy = THIS_BUILD;
   if (refused && p && !p.changed){ canSave = false; return; }   // v74.120 (item 18a, p.SR2): a save with no change keeps the hold quietly, leaving the start's notice (40-start.js) and the five-minute wait to the first change
-  if (refused){ canSave = false; if (!warned || Date.now() - warned > 300000){ warned = Date.now(); toast(REFUSED_SAY); } return; }   // SL14 (v74.62): a world the browser won't let this page read is never saved over; p.SR2 (v74.63): the person told at a change it doesn't keep, as a held world's is
+  if (refused){ canSave = false; if (!warned || Date.now() - warned > NOTICE_EVERY_MS){ warned = Date.now(); toast(REFUSED_SAY); } return; }   // SL14 (v74.62): a world the browser won't let this page read is never saved over; p.SR2 (v74.63): the person told at a change it doesn't keep, as a held world's is
   if (held){   // SL1 (v74.10): the unreadable world goes aside before anything is saved over it
     let raw = null; try { raw = worldStore.read(); } catch (e) { refused = true; canSave = false; return; }   // SL14 (v74.62): a read refused here keeps the hold (p.SR9)
-    if (raw != null && !keepAside(raw)){ canSave = false; if (!warned || Date.now() - warned > 300000){ warned = Date.now(); toast(HELD_SAY); } return; }
+    if (raw != null && !keepAside(raw)){ canSave = false; if (!warned || Date.now() - warned > NOTICE_EVERY_MS){ warned = Date.now(); toast(HELD_SAY); } return; }
     held = false;
   }
   const whole = wholeAt, closed = closing, saved = () => { canSave = true; warned = false; unblock(); if (!closed){ dropJournal(); if (whole && whole === wholeAt){ wholeAt = 0; dropAllJournals(); } } if (syncUnsaved) saveSync(); };   /* v74.111 (p.ON18): a save made as the page hides or goes, which leaves the XP store as stored, keeps the journals for the next start */   // today's success; v74.109 (p.ON8, p.IX16): a save begun after a whole action drops every journal once it lands, the whole action's with them
@@ -1361,7 +1397,7 @@ function saveLocal(p){   // p: the waiting save, with the quests it names (item 
     canSave = false;
     warned = Date.now(); toast('This browser blocked saving. Export a backup in Settings before you close the page.'); stay('blocked');   // SF3 (v74.62, the user's (c)): shown at every failed save, kept on screen until a save lands; the call kept whole, as the planted faults of aether-app-tests/tests/storage_limit_test.py aim at it
   };   // today's failure
-  if (storeDb) return writeRecords(storeDb, state, (p && !p.full && storeHolds) ? p.ids : null).then(() => { storeHolds = true; saved(); }, () => failed());   // item 13, Phase 2: while the database is open the world is written there, once its transaction ends
+  if (storeDb){ const named = (p && !p.full && storeHolds) ? new Set([...(p.ids || []), ...(failedNames || []), ...(normalizedNames || [])]) : null; return writeRecords(storeDb, state, named && [...named]).then(() => { storeHolds = true; failedNames = null; normalizedNames = null; saved(); }, () => { if (named) failedNames = named; else storeHolds = false; failed(); }); }   /* i.FF3 (v74.176): a failed named save's names carried into the next named save, which merges each record, rather than a whole save */   /* i.FF2 (v74.175, made named in v74.176, i.FF48): a failed save's change reaches the database with the next save, before its journal is dropped */   // item 13, Phase 2: while the database is open the world is written there, once its transaction ends
   const write = () => { try { worldStore.write(JSON.stringify(state)); saved(); }
   catch (e) { failed(); } };   // the one write of the world under Web Storage (v74.95: one place, as the planted faults aim at it)
   if (webLocks() && document.visibilityState !== 'hidden' && !closing){ const go = () => { if (lockSave !== go) return; lockSave = null; sumWebLedger(); write(); }; lockSave = go; return navigator.locks.request(LEDGER_KEY, go); }   // Phase 4 (v74.93, p.CB29; v74.94: every save, named or whole): under Web Storage this tab's gain is added to the device's total inside a lock the tabs share
@@ -1375,10 +1411,13 @@ function doPersist(quiet){
   saveLocal(p);
   if (changed && !quiet) schedulePush();
 }
+function journalRoom(name, text){   // i.FF5 (v74.176): a journal Web Storage has no room for makes its room by dropping the way-back copy (written again at the next hide it fits), then tries again; throws as before when it still can't
+  try { worldStore.journal(name, text); } catch (e) { if (!(storeDb && (copyText || storeMoved))) throw e; try { worldStore.dropCopy(); } catch (e2) {} copyText = null; copyTooBig = true; worldStore.journal(name, text); }   // i.FF49 (v74.176): a moved world's way-back copy an earlier session left is dropped too, though this page never wrote it
+}
 function writeJournal(){   // A (v74.27, G.II,B.4): this tab's named changes since its last full save, written at once (a few kilobytes)
   if (readOnly || held) return;
   const quests = [...jn.ids].map(id => state.quests.find(q => q.id === id)).filter(Boolean), d = state.xpBy && state.xpBy[DEVICE];
-  try { worldStore.journal(TAB, JSON.stringify({ quests, deleted: jn.del, categories: state.categories, xpBy: d ? { [DEVICE]: d } : {},
+  try { journalRoom(TAB, JSON.stringify({ quests, deleted: jn.del, categories: state.categories, xpBy: d ? { [DEVICE]: d } : {},
     worldName: state.worldName, nameAt: state.nameAt, followId: state.followId, followAt: state.followAt, at: Date.now() })); jn.written = true; } catch (e) {}   /* v74.109 (p.ON8): its write time, so the next start can tell it from a whole action's */
 }
 function dropJournal(){ if (jn.written){ jn = { ids: new Set(), del: {} }; try { worldStore.dropJournal(TAB); } catch (e) {} } }
@@ -1390,9 +1429,12 @@ function markGone(world){   // v74.115 (p.ON27): the quests and islands the last
   const at = Math.max(Date.now(), newestStamp() + 1), keep = new Set((world.quests || []).map(q => q.id).concat((world.categories || []).map(c => 'cat:' + c.id)));
   world.deleted = world.deleted || {}; for (const k of snap.keys()) if (!keep.has(k)) world.deleted[k] = at;
 }
+let wholeBase = null;   // i.FF11 (v74.176): the world a whole action replaces, its quests' stamp-free signatures hashed, kept with the action's journal as its base
+const plainSig = q => JSON.stringify([q.title, q.status, q.categoryId, q.difficulty, q.giver, q.lore, q.reward, (q.objectives || []).map(o => [o.id, o.text, !!o.done]), q.created, q.completed || null, q.look ?? null, q.autoLook ?? null]);   // i.FF11: a quest's content without its stamps, as a replacing import restamps what it keeps
+function baseNow(){ const b = {}; for (const q of (state.quests || [])) b[q.id] = hash(plainSig(q)); return b; }   // i.FF11: the world as it stands, taken before a whole action changes it
 function journalWhole(world){   // v74.109 (p.ON8, p.CB22): Start over and the Replace import journal the world they make before their save, so a crash before it can't lose them; its time after every stamp in that world; a refusal (Web Storage's room) leaves the action as before
   if (readOnly || held) return false; const at = Math.max(Date.now(), newestStamp() + 1, wholeAt + 1);
-  try { worldStore.journal('whole-' + TAB, JSON.stringify({ whole: true, at, world })); wholeAt = at; return true; }
+  try { journalRoom('whole-' + TAB, JSON.stringify(wholeBase ? { whole: true, at, world, base: wholeBase } : { whole: true, at, world })); wholeAt = at; wholeBase = null; return true; }   /* i.FF11 (v74.176): its base journaled with it; i.FF20's remainder (with i.FF5): a whole journal makes its room too */
   catch (e) {   // v74.112 (p.ON21): a world too big for its journal beside the stored one goes into Web Storage's world key at once, in the stored world's place: under Web Storage the world itself, under the database its way-back copy, which the next start merges (p.MO28)
     try { const text = JSON.stringify(world); worldStore.write(text); if (storeDb) copyText = text; return true; } catch (e2) { return false; } }
 }
@@ -1482,6 +1524,7 @@ let tabChannel = null;   // the channel, named for the database, so the test too
 let tabTell = false, tellSeq = 0;   // v74.98 (p.TS11): no BroadcastChannel in the browser: the message rides in tellKey(), its storage event carrying it
 function tellTabs(ids){ const m = { from: TAB, ids: ids ? [...ids] : null, n: ++tellSeq };   // v74.144 (p.TS15's remainder): every message numbered, on the channel too, so a tab hearing them knows when it missed one
   try { if (tabChannel) tabChannel.postMessage(m); else if (tabTell) localStorage.setItem(tellKey(), JSON.stringify(Object.assign(m, { at: Date.now() }))); } catch (e) {} }   // v74.98: the key's value new each time, so each message fires its event
+function tellKept(){ try { if (tabChannel) tabChannel.postMessage({ from: TAB, kept: true }); else if (tabTell) localStorage.setItem(tellKey(), JSON.stringify({ from: TAB, kept: true, at: Date.now() })); } catch (e) {} }   // i.FF28 (v74.175): the other tabs told the kept records changed, a message of its own outside the saves' numbering
 let xpSeen = null;   // Phase 4 (v74.91, p.CB29): the device's ledger total this tab last wrote to the database or read from it; null while the database isn't in use
 function xpWritten(x, whole){   // after a database save: this tab's copy of the device's total brought up to what the database now holds
   if (whole){ xpSeen = +(((whole.xpBy || {})[DEVICE]) || {}).v || 0; return; }
@@ -1504,19 +1547,43 @@ function webLedgerStart(){   // at the start under Web Storage: the small key ke
   const d = state.xpBy && state.xpBy[DEVICE], v = +(d && d.v) || 0, t = +(d && d.t) || 0, had = readLedger(); xpSeenWeb = v;
   if (!had || +had.t < t) try { worldStore.writeLedger(JSON.stringify({ v, t })); } catch (e) {}
 }
+const heardWait = new Map();   // v74.185 (i.FF26): per other tab, the ids its messages named, gathered for one named read when its messages pause, not one read each
+const GATHER_MS = 200, GATHER_MAX_MS = 1000;   // fixed: a design choice (i.FF26): a burst of ten ticks 150 ms apart read in two reads, not ten; a lone save merged here 0.2 s after its message
+function readGathered(from){   // the ids gathered from one tab's messages, read and merged alone in one read; any heard meanwhile wait for the next
+  const g = heardWait.get(from); if (!g || g.busy || !g.pending) return;   // v74.186: a message naming no quest (a rename, the ledger) read too
+  const ids = [...g.ids]; g.ids = new Set(); g.pending = false; g.busy = true; g.timer = 0;
+  const done = ok => { g.busy = false; if (!ok){ heardWait.delete(from); heardSeq.delete(from); g.whole(); return; }
+    if (g.pending){ g.first = Date.now(); g.timer = setTimeout(() => readGathered(from), GATHER_MS); } else heardWait.delete(from); };
+  if (!namedReady(ids)) return done(false);
+  readNamed(storeDb, ids).then(r => {
+    const kept = storeUnusable.length, w = r ? worldFromRecords(r) : null; storeUnusable.length = kept;
+    done(!!w && namedReady(ids) && mergeOther(null, false, { world: w, ids }) !== false);   // anything it can't merge so: the whole read, as before
+  }).catch(() => done(false));
+}
 const heardSeq = new Map();   // v74.144 (p.TS15's remainder): each other tab's last message number heard here; its first message, a gap, or a message with no number (an older build's) reads the whole world
 function heardTabs(m){   // another tab's message, from the channel or (v74.98) from tellKey()'s storage event, handled alike
   if (!m || m.from === TAB || !storeDb) return;
+  if (m.kept){ readKept(storeDb).then(l => { storeKept = l; if (ui.journal && ui.journal.type === 'settings' && !typingInJournal()) renderJournal(); }); return; }   // i.FF28 (v74.175): another tab removed the kept records: read again, its open Settings redrawn; the saves' numbering untouched
   const n = +m.n || 0, last = heardSeq.get(m.from); if (n) heardSeq.set(m.from, n); else heardSeq.delete(m.from);
   const whole = () => readStore(storeDb).then(r => {
     if (!r){ heardSeq.delete(m.from); return; } const kept = storeUnusable.length, w = worldFromRecords(r); storeUnusable.length = kept;   // the start alone keeps unusable records aside
     if (w) mergeOther(JSON.stringify(w));
   }).catch(() => {});
-  if (!(Array.isArray(m.ids) && n > 0 && last === n - 1 && namedReady(m.ids))) return whole();   // v74.144: the records a message names merged alone only where this tab heard every message before it and has nothing waiting
-  readNamed(storeDb, m.ids).then(r => {
-    const kept = storeUnusable.length, w = r ? worldFromRecords(r) : null; storeUnusable.length = kept;
-    if (!w || !namedReady(m.ids) || mergeOther(null, false, { world: w, ids: m.ids }) === false){ heardSeq.delete(m.from); whole(); }   // anything it can't merge so: the whole read, as before
-  }).catch(() => { heardSeq.delete(m.from); whole(); });
+  if (!(Array.isArray(m.ids) && n > 0 && last === n - 1 && namedReady(m.ids))){   // v74.144: the records a message names merged alone only where this tab heard every message before it and has nothing waiting
+    const g0 = heardWait.get(m.from); if (g0 && !g0.busy){ clearTimeout(g0.timer); heardWait.delete(m.from); }   // v74.185: the whole read takes in what was gathered
+    return whole();
+  }
+  let g = heardWait.get(m.from); if (!g){ g = { ids: new Set(), pending: false, first: Date.now(), timer: 0, busy: false, whole }; heardWait.set(m.from, g); }   // v74.185 (i.FF26): the message's ids gathered
+  if (!m.ids.length){   // v74.187: a message naming no quest read alone, as before v74.185, after any read gathered before it
+    if (!g.busy && g.pending){ clearTimeout(g.timer); readGathered(m.from); }
+    readNamed(storeDb, []).then(r => {
+      const kept = storeUnusable.length, w = r ? worldFromRecords(r) : null; storeUnusable.length = kept;
+      if (!w || !namedReady([]) || mergeOther(null, false, { world: w, ids: [] }) === false){ heardSeq.delete(m.from); whole(); }
+    }).catch(() => { heardSeq.delete(m.from); whole(); });
+    if (!g.pending && !g.busy) heardWait.delete(m.from); return;
+  }
+  g.pending = true; m.ids.forEach(id => g.ids.add(id)); if (g.busy) return;   // a read of this tab's in flight: its ids wait for the next
+  clearTimeout(g.timer); g.timer = setTimeout(() => readGathered(m.from), Math.max(0, Math.min(GATHER_MS, g.first + GATHER_MAX_MS - Date.now())));
 }
 function hearTabs(){   // at the start, once the database is in use; with the switch off nothing here runs
   if (!storeDb) return;
@@ -1683,7 +1750,8 @@ function mergeStates(L, R){
   // v74.119 (item 18): a copy's field times are trusted only where written with its own updated (p.PF24); equal times decided by the copy's own text, the same on every device (p.PF16)
   const timesTrusted = x => !!x.ft && +x.ft.u === +(x.updated || 0);
   const copyDiffers = (a, b) => { for (const k in a) if (a[k] !== b[k] && (a[k] === null || typeof a[k] !== 'object')) return true; for (const k in b) if (!(k in a)) return true; return false; };
-  const newerOf = (a, b) => { const ta = +a.updated || 0, tb = +b.updated || 0; return tb > ta ? b : (tb < ta ? a : (copyDiffers(a, b) && JSON.stringify(b) < JSON.stringify(a) ? b : a)); };
+  const canonOf = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);   // v74.166 (p.FT1, p.PF29's remainder): one form for a copy whatever its keys' order, so a tie is decided alike on every device
+  const newerOf = (a, b) => { const ta = +a.updated || 0, tb = +b.updated || 0; if (tb !== ta) return tb > ta ? b : a; if (a === b) return a; const ja = JSON.stringify(a); return ja === JSON.stringify(b) ? a : (canonOf(b) < canonOf(a) ? b : a); };   // v74.166 (p.FT1): equal times decided by the copies' canonical forms, objects and key order included; v74.172 (p.CB27): equal texts decided at once, as the canonical forms would decide them, so a merge builds them only for copies that differ
   const fieldPick = (F, a, b) => {
     const w = newerOf(a, b), o = w === a ? b : a;
     if (!timesTrusted(a) || !timesTrusted(b)) return w;   // an old copy, or one an older build edited: whole, as before (p.PF6, p.PF12)
@@ -1720,13 +1788,14 @@ function mergeStates(L, R){
   };
   let cats = both(L.categories, R.categories, 'cat:').sort((a, b) => ((a.pos || 0) - (b.pos || 0)) || (a.id < b.id ? -1 : 1));
   const ordAt = Math.max(+L.orderAt || 0, +R.orderAt || 0);   // v74.119 (p.PF17): the islands' order whole, from the world that set it last
-  if (ordAt){ const ix = new Map((((+R.orderAt || 0) > (+L.orderAt || 0) ? R : L).categories || []).map((c, i) => [c.id, i])); cats = cats.map((c, i) => [c, ix.has(c.id) ? ix.get(c.id) : ix.size + i]).sort((x, y) => x[1] - y[1]).map(x => x[0]); }
+  const ordOf = w => (w.categories || []).map(c => c.id).join('|'), lo = +L.orderAt || 0, ro = +R.orderAt || 0, ordW = ro > lo ? R : (ro < lo ? L : (ordOf(R) < ordOf(L) ? R : L));   // v74.181 (p.PF35): an order set at the same moment on two devices decided alike on both, by the order whose ids sort first
+  if (ordAt){ const ix = new Map((ordW.categories || []).map((c, i) => [c.id, i])); cats = cats.map((c, i) => [c, ix.has(c.id) ? ix.get(c.id) : ix.size + i]).sort((x, y) => x[1] - y[1]).map(x => x[0]); }
   if (!cats.length) cats = L.categories.length ? L.categories : R.categories;
   const ids = new Set(cats.map(c => c.id));
   const quests = both(L.quests, R.quests, '', pickQ).map(q => ids.has(q.categoryId) ? q : Object.assign({}, q, { categoryId: cats[0].id }));
   const xpBy = Object.assign({}, R.xpBy || {});
   for (const [k, e] of Object.entries(L.xpBy || {})) if (!xpBy[k] || (xpBy[k].t || 0) < (e.t || 0)) xpBy[k] = e;
-  const newer = (a, at, b, bt) => (bt || 0) > (at || 0) ? [b, bt || 0] : [a, at || 0];
+  const newer = (a, at, b, bt) => (bt || 0) !== (at || 0) ? ((bt || 0) > (at || 0) ? [b, bt || 0] : [a, at || 0]) : (JSON.stringify(b ?? null) < JSON.stringify(a ?? null) ? [b, bt || 0] : [a, at || 0]);   // v74.181 (p.PF35): equal times decided alike on every device, by the value whose JSON sorts first
   const [worldName, nameAt] = newer(L.worldName, L.nameAt, R.worldName, R.nameAt);
   let [followId, followAt] = newer(L.followId, L.followAt, R.followId, R.followAt);
   if (!quests.some(q => q.id === followId && q.status === 'active')) followId = null;
@@ -1736,8 +1805,18 @@ function mergeStates(L, R){
 function adoptRemote(r){ r.lastExport = state.lastExport; r.seenHint = !!(r.seenHint || state.seenHint); r.pristine = false; return r; }
 
 /* a request that hangs (a dead connection, a captive portal) gives up after a while instead of holding up every later sync */
+/* i.FF38 (v74.175): sync's timings and paging, each a design value named once */
+const FETCH_LIMIT_MS = 20000;   // fixed: how long a sync request may take before it is given up (a dead connection, a captive portal)
+const GIST_PAGES = 5;   // fixed: the pages of gists searched for the app's own, a hundred a page
+const TWIN_WINDOW_MS = 600000;   // fixed: two of the app's gists made within ten minutes of each other are twins
+const TWIN_DAY_MS = 864e5;   // fixed: the day after a gist is made, in which each start checks for its twin
+const TWIN_CHECKS_MS = [15000, 120000];   // fixed: the twin checks after a gist is made, at 15 seconds and at 2 minutes
+const QUEUED_RETRY_MS = 400;   // fixed: a sync asked for while one ran starts this long after it ends
+const PUSH_WAIT_MS = 1500;   // fixed: a change is pushed once this long passes with no other
+const LINK_START_MS = 700, LOAD_SYNC_MS = 900;   // fixed: a sync link's connection, and a load's sync, start this long after the page opens
+const SYNC_TICK_MS = 60000;   // fixed: the sync's tick while the page is shown, a minute
 function fetchT(url, opts, ms){
-  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(() => ctl.abort(), ms || 20000) : null;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(() => ctl.abort(), ms || FETCH_LIMIT_MS) : null;
   return fetch(url, Object.assign({}, opts, ctl ? { signal: ctl.signal } : {})).finally(() => clearTimeout(t));
 }
 /* GitHub API */
@@ -1752,7 +1831,7 @@ async function gh(path, opts){
   return res.status === 204 ? null : res.json();
 }
 async function findGist(){
-  for (let page = 1; page <= 5; page++){
+  for (let page = 1; page <= GIST_PAGES; page++){
     const list = await gh(`/gists?per_page=100&page=${page}`);
     const hit = (list || []).find(g => g.files && g.files[GIST_FILE]);
     if (hit) return hit.id;
@@ -1775,17 +1854,23 @@ async function createGist(content){
    (an unrelated older gist is left alone). The spare one stays in the account untouched */
 async function twinGist(mine){
   const found = [];
-  for (let page = 1; page <= 5; page++){
+  for (let page = 1; page <= GIST_PAGES; page++){
     const list = await gh(`/gists?per_page=100&page=${page}`);
     (list || []).forEach(g => { if (g.files && g.files[GIST_FILE]) found.push(g); });
     if (!list || list.length < 100) break;
   }
   const me = found.find(g => g.id === mine); if (!me) return mine;
-  const t = Date.parse(me.created_at) || 0, near = found.filter(g => Math.abs((Date.parse(g.created_at) || 0) - t) < 10 * 60000);
+  const t = Date.parse(me.created_at) || 0, near = found.filter(g => Math.abs((Date.parse(g.created_at) || 0) - t) < TWIN_WINDOW_MS);
   near.sort((a, b) => ((Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0)) || (a.id < b.id ? -1 : 1));
   return near[0].id;
 }
 
+function pulledIds(){   // i.FF14 (v74.176): the quests a pull changed: those whose signature differs from the snap the last save or merge left, and those it held that the world no longer does
+  const have = new Set(), out = [];
+  for (const q of state.quests){ have.add(q.id); if (snap.get(q.id) !== qSig(q)) out.push(q.id); }
+  for (const k of snap.keys()) if (!k.startsWith('cat:') && !have.has(k)) out.push(k);
+  return out;
+}
 /* one round: read the gist, merge, save locally, write the merged copy back if it changed */
 async function syncNow(reason){
   if (!sync.token || DEV || readOnly) return;
@@ -1795,8 +1880,9 @@ async function syncNow(reason){
   if (loud) setSyncPill('syncing');
   try {
     flushPersist();
+    if (storeDb && storeHolds){ const cur = await savedMarkOf(storeDb); if (cur && cur !== lastSaved){ const r = await readStore(storeDb); if (r && r !== STORE_REFUSED){ const kept = storeUnusable.length, w = worldFromRecords(r); storeUnusable.length = kept; if (w) mergeOther(JSON.stringify(w), false); } } }   // i.FF15 (v74.176): another tab saved since this one last read or wrote the database: its records taken in first, so this tab's gist and its pull's save hold them
     if (!sync.gistId){ sync.gistId = await findGist(); saveSync(); }
-    if (sync.gistId && (twinCheck || (reason === 'load' && sync.madeAt && Date.now() - sync.madeAt < 864e5))){ twinCheck = false; const t = await twinGist(sync.gistId); if (t !== sync.gistId){ sync.gistId = t; saveSync(); } }
+    if (sync.gistId && (twinCheck || (reason === 'load' && sync.madeAt && Date.now() - sync.madeAt < TWIN_DAY_MS))){ twinCheck = false; const t = await twinGist(sync.gistId); if (t !== sync.gistId){ sync.gistId = t; saveSync(); } }
     let remote = null, seenText = null;   // SY9 (v74.15): the gist's text as read
     if (sync.gistId){
       let text = null;
@@ -1814,14 +1900,15 @@ async function syncNow(reason){
     }
     flushPersist();
     if (remote){
-      const before = JSON.stringify(forRemote(state));
-      state = state.pristine ? adoptRemote(remote) : mergeStates(state, remote);
-      initLedger(); takeSnap(); saveLocal();
+      const before = JSON.stringify(forRemote(state)), whole = state.pristine;
+      state = whole ? adoptRemote(remote) : mergeStates(state, remote);
+      const ids = whole ? null : pulledIds();   // i.FF14 (v74.176): what the pull changed, read before the snap is taken again
+      initLedger(); takeSnap(); saveLocal(ids ? { ids } : undefined);   // i.FF14: the pull's save named by what it changed and its message naming them; a fresh device's first adopt still whole
       if (JSON.stringify(forRemote(state)) !== before) renderAll({ background: true });
     }
     const out = JSON.stringify(forRemote(state));
-    if (!sync.gistId){ sync.gistId = await createGist(out); sync.madeAt = Date.now(); [15000, 120000].forEach(ms => setTimeout(() => { twinCheck = true; syncNow('twin'); }, ms)); }
-    else if (!remote && seenText){ await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: out }, [GIST_KEPT]: { content: seenText } } }) }); toast(GIST_KEPT_SAY, 9000); }   // SY9 (v74.15): kept beside, never just written over
+    if (!sync.gistId){ sync.gistId = await createGist(out); sync.madeAt = Date.now(); TWIN_CHECKS_MS.forEach(ms => setTimeout(() => { twinCheck = true; syncNow('twin'); }, ms)); }
+    else if (!remote && seenText){ await gh('/gists/' + sync.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: out }, [GIST_KEPT]: { content: seenText } } }) }); toast(GIST_KEPT_SAY, KEEP_NO_MS); }   // SY9 (v74.15): kept beside, never just written over
     else if (!remote || JSON.stringify(forRemote(remote)) !== out) await writeGist(sync.gistId, out);
     sync.lastSync = Date.now(); sync.lastError = null; saveSync(); setSyncPill('ok');
   } catch (e) {
@@ -1837,10 +1924,10 @@ async function syncNow(reason){
   } finally {
     syncing = false;
     if (ui.journal && ui.journal.type === 'settings' && syncSig() !== ui.syncShown && !typingInJournal()) renderJournal();
-    if (syncQueued){ syncQueued = false; setTimeout(() => syncNow('queued'), 400); }
+    if (syncQueued){ syncQueued = false; setTimeout(() => syncNow('queued'), QUEUED_RETRY_MS); }
   }
 }
-function schedulePush(){ if (!sync.token) return; clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; syncNow('change'); }, 1500); }
+function schedulePush(){ if (!sync.token) return; clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; syncNow('change'); }, PUSH_WAIT_MS); }
 
 const PILL_TEXT = { ok: 'Synced', syncing: 'Syncing…', err: 'Sync problem' };
 function syncPillHTML(){ if (DEV) return '<button class="btn btn-glass dev-pill" aria-label="Test world: open the test tools">Test world</button>'; return sync.token ? `<button class="btn btn-glass sync-pill ${syncState}" data-action="settings" aria-label="Sync status: ${PILL_TEXT[syncState]}">${PILL_TEXT[syncState]}</button>` : ''; }
@@ -1918,14 +2005,14 @@ function startSync(){
   if (m){
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     let tok = null; try { tok = decodeURIComponent(m[1]); } catch (e) {}   /* v74.33 (G.II,B.12): a damaged link is told, never thrown */
-    setTimeout(() => tok ? connectSync(tok, true) : toast(LINK_DAMAGED, 9000), 700);
-  } else if (sync.token) setTimeout(() => syncNow('load'), 900);
+    setTimeout(() => tok ? connectSync(tok, true) : toast(LINK_DAMAGED, KEEP_NO_MS), LINK_START_MS);
+  } else if (sync.token) setTimeout(() => syncNow('load'), LOAD_SYNC_MS);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden){ if (pushT){ clearTimeout(pushT); pushT = null; syncNow('hide'); } }
     else syncNow('visible');
   });
   window.addEventListener('online', () => syncNow('online'));
-  setInterval(() => { if (!document.hidden) idle(() => syncNow('tick')); }, 60000);   // in an idle moment, never in the middle of a scroll or a move (v68)
+  setInterval(() => { if (!document.hidden) idle(() => syncNow('tick')); }, SYNC_TICK_MS);   // in an idle moment, never in the middle of a scroll or a move (v68)
 }
 
 /* ================= art ================= */
@@ -1957,6 +2044,8 @@ function vineSVG(pos){
 /*@painters*/
 /* ================= painting engine ================= */
 const DPR = Math.min(2, (typeof window !== 'undefined' ? window.devicePixelRatio : self.__DPR) || 1);
+const PAINT_SCALE_MAX = 1.5, DEEP_SCALE_MAX = 1.25;   // fixed: the screen scale the still skies, tall skies and the roots' ceiling are painted at, at most (the roots' tall sky a little less), design values named once (i.FF42, v74.175; the Hard-coding sweep's handed-on item)
+const ISLE_W = 380, ISLE_H = 440, ISLE_GEOM_H = 370;   // fixed: the island art's design size: its picture 380 by 440, its geometry 370 tall within it (i.FF41, v74.175)
 const hexRGB = h => { const n = parseInt(String(h).slice(1), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const mixC = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a == null ? 1 : a})`;
@@ -2441,7 +2530,7 @@ function lightPass(ctx, g, W, H, hz){
 function paintIsland(ctx, W, H, seed, o){
   o = o || {}; GROUND = null;
   const S = o.S || 1, hz = o.haze || 0, low = o.detail === 'low';
-  const g = islandGeom(seed, W, o.geomH || H, { rx: .43, flat: .24, top: .36, depth: .8 }), r = g.r, s = W / 380; lastGeom = g;
+  const g = islandGeom(seed, W, o.geomH || H, { rx: .43, flat: .24, top: .36, depth: .8 }), r = g.r, s = W / ISLE_W; lastGeom = g;
   GROUND = new Path2D(); GROUND.addPath(topPath(g));   // shadows stay on the ground (since v42; before, a tree near the rim could cast one into the sky)
   paintDebris(ctx, g, r, s, low ? 1 : 2 + (r() * 2 | 0), hz);
   shadeRegion(ctx, rockPath(g), W, H, S, [g.xL - 2, g.topY - 4, g.xR + 2, H], rockFn(g, hz));
@@ -2510,7 +2599,7 @@ function paintPlant(ctx, x, y, stage, r){
   paintTree(ctx, x, y, .76, r, { blossom: true });
   for (let i = 0; i < 9; i++){ ctx.fillStyle = r() < .5 ? 'rgba(255,184,204,.9)' : 'rgba(255,244,248,.9)'; ctx.beginPath(); ctx.ellipse(x + (r() - .5) * 34, y + (r() - .4) * 5, 1.3, .8, r() * 3, 0, 7); ctx.fill(); }
 }
-/* ---------- quest islets: ten kinds, picked per quest ---------- */
+/* ---------- quest islets: twelve kinds here, the older nine pushed after them (21-islets-older.js), picked per quest ---------- */
 function paintBoulder(ctx, x, y, w, r){
   const h = w * (.7 + r() * .25);
   ctx.fillStyle = 'rgba(30,60,50,.22)'; ctx.beginPath(); ctx.ellipse(x + w * .25, y + .8, w * .8, w * .2, 0, 0, 7); ctx.fill();
@@ -2655,7 +2744,7 @@ function bigPond(ctx, x, y, rx, ry){ ctx.fillStyle = 'rgba(60,120,70,.5)'; ctx.b
   const g = ctx.createLinearGradient(0, y - ry, 0, y + ry); g.addColorStop(0, '#3F86CC'); g.addColorStop(1, '#9BD8F6'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x - rx * .3, y - ry * .3, rx * .4, ry * .18, 0, 0, 7); ctx.fill(); }
 
-/* quest islets: ten kinds, picked per quest */
+/* quest islets: twelve kinds here, the older nine after them (21-islets-older.js), picked per quest */
 const JUNGLE = { leafDark: [16, 56, 34], leafShade: [26, 86, 48], leafMid: [44, 124, 60], leafLit: [100, 172, 76], leafHi: [160, 214, 110], grassFar: [116, 182, 88], grassNear: [46, 124, 62], grassDark: [26, 88, 48], grassLight: [146, 202, 104],
   rockLit: [196, 214, 196], rockMid: [128, 150, 140], rockShadow: [78, 98, 104], rockDeep: [48, 66, 76] };
 const GOLDEN = { grassFar: [240, 228, 138], grassNear: [204, 196, 96], grassDark: [156, 156, 72], grassLight: [252, 244, 176], leafDark: [96, 120, 44], leafShade: [140, 160, 64], leafMid: [186, 196, 92], leafLit: [226, 230, 140], leafHi: [248, 246, 190],
@@ -2907,7 +2996,8 @@ function paintOldIslet(ctx, W, H, seed, stage, S, v){
   GROUND = null;
 }
 [0, 1, 3, 4, 5, 6, 7, 8, 9].forEach(v => ISLET_KINDS.push({ old: v, paint: (ctx, W, H, seed, stage, S) => withPal(OLD_LOOKS[v], () => paintOldIslet(ctx, W, H, seed, stage, S, v)) }));
-function paintIslet(ctx, W, H, seed, stage, S, look){ const K = ISLET_KINDS[look >= 0 ? look % ISLET_KINDS.length : seed % 10]; if (K.paint) return K.paint(ctx, W, H, seed, stage, S); withPal(K.pal || {}, () => { const g = islandGeom(seed, W, H, K.shape), r = g.r, s = .66; lastGeom = g;
+const FIRST_KINDS = 10;   // fixed: the kinds an islet with no look of its own is picked from by its seed, the first ten of ISLET_KINDS, so adding kinds never changes an old quest's islet (APP-HANDOFF.md section 3; i.FF45, v74.175)
+function paintIslet(ctx, W, H, seed, stage, S, look){ const K = ISLET_KINDS[look >= 0 ? look % ISLET_KINDS.length : seed % FIRST_KINDS]; if (K.paint) return K.paint(ctx, W, H, seed, stage, S); withPal(K.pal || {}, () => { const g = islandGeom(seed, W, H, K.shape), r = g.r, s = .66; lastGeom = g;
   paintDebris(ctx, g, r, s * .7, 1, 0); shadeRegion(ctx, rockPath(g), W, H, S, [g.xL - 2, g.topY - 4, g.xR + 2, H], rockFn(g, 0)); paintMoss(ctx, g, r, s * (K.moss || .5), 0);
   paintVines(ctx, g, r, s, K.vines || 2, 0); if (K.fall) paintFall(ctx, g, g.cx + K.fall * g.rx, s * .85, r, H, 0);
   shadeRegion(ctx, topPath(g), W, H, S, [g.xL - 2, g.topY - g.ry * 1.2 - 4, g.xR + 2, g.topY + g.ry * 1.2 + 4], grassFn(g, 0));
@@ -2969,7 +3059,7 @@ const ISLAND_DESIGNS = [
     add('gazebo', at(.52, .42)); for (let i = 0; i < 16; i++){ let u, t; do { u = (r() * 2 - 1) * .86; t = .08 + r() * .82; } while (Math.abs(u - (-.8 + t * 1.12)) < .22 || Math.abs(u - .52) < .16 && Math.abs(t - .42) < .2 || Math.abs(u - .12) < .16 && Math.abs(t - .4) < .14 || Math.abs(u + .14) < .2 && Math.abs(t - .44) < .12); add(r() < .35 ? 'pine' : 'tree', at(u, t), s * (.8 + t * .5) * (.85 + r() * .3)); } } }
 ];
 
-function paintIslandDesign(ctx, W, H, seed, V, S, color){ withPal(V.pal || {}, () => { const g = islandGeom(seed, W, 370, V.shape), r = g.r, s = W / 380; lastGeom = g;
+function paintIslandDesign(ctx, W, H, seed, V, S, color){ withPal(V.pal || {}, () => { const g = islandGeom(seed, W, ISLE_GEOM_H, V.shape), r = g.r, s = W / ISLE_W; lastGeom = g;
   paintDebris(ctx, g, r, s, 2, 0); shadeRegion(ctx, rockPath(g), W, H, S, [g.xL - 2, g.topY - 4, g.xR + 2, H], rockFn(g, 0)); paintMoss(ctx, g, r, s, 0); paintVines(ctx, g, r, s, 6, 0);
   const tipY = paintIslandRoots(ctx, g, r, s, 0, H); for (const f of (V.falls || (V.fall != null ? [V.fall] : []))) paintFall(ctx, g, g.cx + f * g.rx, s, r, H, 0);
   shadeRegion(ctx, topPath(g), W, H, S, [g.xL - 2, g.topY - g.ry * 1.2 - 4, g.xR + 2, g.topY + g.ry * 1.2 + 4], grassFn(g, 0));
@@ -2993,6 +3083,8 @@ function paintIslandDesign(ctx, W, H, seed, V, S, color){ withPal(V.pal || {}, (
 
 
 /* ---------- sky ---------- */
+const AETHER_FOOT_FADE = { from: 170, to: 95 };   // fixed: i.FF46's first draft (v74.175), a design value named once (i.FF57, v74.178): px above the window's foot where the aether's mist and light begin to thin out, and where they are gone, so the bottom edge button stands clear of them
+const AETHER_BG_K = 1.3;   // fixed: the aether's still backdrop is this many times its zone's height, painted here and placed by BACKDROPS[1].k (i.FF41, v74.175)
 function paintCloud(ctx, x, y, w, h, r, o){
   o = o || {};
   const a = o.a == null ? 1 : o.a, lit = o.lit || [255, 255, 255], mid = o.mid || [238, 245, 253], shade = o.shade || [198, 210, 238];
@@ -3031,7 +3123,7 @@ function paintBirds(ctx, x, y, n, s, r, col){
   }
 }
 function paintIslandSprite(ctx, cx, top, w, seed, hz, arch, S){
-  const h = w * 370 / 380, [c, x] = mkCanvas(w, h, S);
+  const h = w * ISLE_GEOM_H / ISLE_W, [c, x] = mkCanvas(w, h, S);
   lastLamps = [];
   paintIsland(x, w, h, seed, { S, haze: hz, detail: 'low', arch, color: (t => t[seed % t.length])(['#E3EAF5', '#FFC94D', '#6EC8FF', '#FF8FB1']) });
   gradeCanvas(c, PH, lastLamps, S);
@@ -3124,7 +3216,7 @@ function paintBackdrop(ctx, W, H, S, O){
     if (P.birds && SKY) for (let k = 0; k < 3; k++) paintBirds(ctx, W * (.15 + r() * .7), H * (.18 + r() * .25), 4 + (r() * 5 | 0), .9 + r() * .5, r, P.dark || phaseName === 'sunset' || phaseName === 'dawn' ? P.birds : (k % 2 ? 'rgba(255,255,255,.9)' : P.birds));
     if (P.hazeBand && SKY){ const hb = ctx.createLinearGradient(0, H * .385, 0, H); hb.addColorStop(0, rgba(P.hazeBand, 0)); hb.addColorStop(.3, rgba(P.hazeBand, .5)); hb.addColorStop(.63, rgba(P.hazeBand, .32)); hb.addColorStop(1, rgba(P.hazeBand, .2)); ctx.fillStyle = hb; ctx.fillRect(0, H * .385, W, H * .615); }
     // the top edge melts into the sky the same way it did when this edge was see-through
-    const fz = H * .06, zh = H / 1.3, fg = ctx.createLinearGradient(0, 0, 0, fz);
+    const fz = H * .06, zh = H / AETHER_BG_K, fg = ctx.createLinearGradient(0, 0, 0, fz);
     for (let k = 0; k <= 8; k++){ const y = fz * k / 8; fg.addColorStop(k / 8, rgba(skyAt(1 / 3 + y / (3 * zh)), 1 - k / 8)); }
     if (SKY && !O.noTop){ ctx.fillStyle = fg; ctx.fillRect(0, 0, W, fz); }
   });
@@ -3160,21 +3252,24 @@ function paintSkyLayers(W, Hb, Hv, ext, lift, S){
   const [mist, mx] = mkCanvas(W, Hv, S), P = PH, fc = mixC(P.sea.lit, hexRGB(P.sky[4]), .35), r = rng(1202);
   const g = mx.createLinearGradient(0, Hv * .35, 0, Hv); g.addColorStop(0, rgba(fc, 0)); g.addColorStop(.6, rgba(fc, .26)); g.addColorStop(1, rgba(fc, .5)); mx.fillStyle = g; mx.fillRect(0, Hv * .35, W, Hv * .65);
   for (let q = 0; q < 14; q++) paintCloud(mx, W * r(), Hv * (.55 + r() * .4), W * (.16 + r() * .14), Hv * (.05 + r() * .04), r, { a: .32, lit: P.sea.lit, mid: P.sea.mid, shade: P.sea.mid });
+  { const fg = mx.createLinearGradient(0, Hv - AETHER_FOOT_FADE.from, 0, Hv - AETHER_FOOT_FADE.to); fg.addColorStop(0, '#000'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.globalCompositeOperation = 'destination-in'; mx.fillStyle = fg; mx.fillRect(0, 0, W, Hv); mx.globalCompositeOperation = 'source-over'; }   // i.FF57 (v74.178): the mist clear at the foot in its own picture, as i.FF46's mask made it, with no mask on the page
   return { sky, sea, body, mist };
 }
 
 /* ---------- cache, slots, and the scenery around them ---------- */
-const SIZES = { I: [380, 440], S: [150, 140] };
-const paintCache = new Map(), paintQueue = [];
+const SIZES = { I: [ISLE_W, ISLE_H], S: [150, 140] };
+const paintCache = new Map(), paintQueue = [], PAINT_CACHE_MAX = 48;   // fixed: the paintings kept past those in use, at most, a design value named once (i.FF42, v74.175)
 let painting = false, lastLamps = [];
 /*@page-only*/
 /* the night's roll for one island or islet: the same all night (evening to dawn, so it doesn't flip at midnight) and on every device */
 const nightKey = () => dayNumber(Date.now() - 432e5);
 const lightRoll = seed => hash('lights:' + seed + ':' + nightKey()) % 4;   // 0 not lit, 1 fairy lights, 2 fully lit with fairy lights, 3 fully lit
+const slotKey = (kind, seed, extra) => `${kind}|${seed}|${extra}|${phaseName}`;   // i.FF41 (v74.175): a painting's key in one form, for its slot (paintSlot) and for the moths' lamps (isleKey)
 function paintSlot(kind, seed, extra){
   if ((kind === 'S' || kind === 'I') && LIT_PHASES.has(phaseName)){ const L = lightRoll(seed); if (L) extra = extra + '~L' + L; }
   const [w, h] = SIZES[kind];
-  return `<img class="paint" data-key="${kind}|${seed}|${extra}|${phaseName}" width="${Math.round(w * DPR)}" height="${Math.round(h * DPR)}" alt="" aria-hidden="true">`;
+  return `<img class="paint" data-key="${slotKey(kind, seed, extra)}" width="${Math.round(w * DPR)}" height="${Math.round(h * DPR)}" alt="" aria-hidden="true">`;
 }
 /*@end-page-only*/
 function withHaze(c, fn){ const prev = PAL.haze; PAL.haze = c; try { return fn(); } finally { PAL.haze = prev; } }
@@ -3306,7 +3401,7 @@ function paintKey(key){
   const parts = key.split('|');
   if (parts[0] === 'R'){
     // very long roots come in pieces: "H~top~bottom" is just that slice of the whole picture
-    const [, W, Hs, spec, fx, ph] = parts, [H, y0 = 0, y1 = H] = Hs.split('~').map(Number), P = PHASES[ph] || PH, S = Math.min(1.5, DPR), T = ceilTone(fx, ph, P);
+    const [, W, Hs, spec, fx, ph] = parts, [H, y0 = 0, y1 = H] = Hs.split('~').map(Number), P = PHASES[ph] || PH, S = Math.min(PAINT_SCALE_MAX, DPR), T = ceilTone(fx, ph, P);
     if (!y0 && y1 === H){ const [rc, rx] = mkCanvas(+W, H, S); withHaze(P.haze, () => paintRootsCeiling(rx, +W, H, spec, S, P, T)); return rc; }
     // soft glows reach across a slice's edges, so paint a little beyond both and keep only the slice, pixel for pixel
     const a = Math.max(0, y0 - 64), b = Math.min(H, y1 + 64), [tc, tx] = mkCanvas(+W, b - a, S);
@@ -3319,7 +3414,7 @@ function paintKey(key){
   const lm = /~L([1-3])$/.exec(String(extra)), roll = lm && LIT_PHASES.has(ph) ? +lm[1] : 0, ex = lm ? String(extra).slice(0, lm.index) : extra;
   withHaze(P.haze, () => {
     if (kind === 'S'){ const [st, lk] = String(ex).split('~'); paintIslet(x, w, h, +seed, +st, DPR, lk === undefined ? -1 : +lk); }
-    else { const [color, d] = String(ex).split('~'), V = ISLAND_DESIGNS[(+d || 0) - 1]; if (V) paintIslandDesign(x, w, h, +seed, V, DPR, color); else paintIsland(x, w, h, +seed, { S: DPR, color, geomH: 370 }); }
+    else { const [color, d] = String(ex).split('~'), V = ISLAND_DESIGNS[(+d || 0) - 1]; if (V) paintIslandDesign(x, w, h, +seed, V, DPR, color); else paintIsland(x, w, h, +seed, { S: DPR, color, geomH: ISLE_GEOM_H }); }
   });
   gradeCanvas(c, P, lastLamps, DPR, lastBlooms, lastGlows, roll ? lightSpots(roll, kind, +seed, lastGeom) : null);
   return c;
@@ -3353,10 +3448,10 @@ try {
   probe.onerror = () => { URL.revokeObjectURL(u); if (!BLOB_IMG) return; BLOB_IMG = false; console.warn('Pictures from blob: addresses are refused here, so the paintings use data: addresses'); repaintAsData(); };
   probe.src = u;
 } catch (e) {}
-function toURL(c, type, q){ type = type || 'image/png'; return (c.convertToBlob ? c.convertToBlob({ type, quality: q }) : new Promise(res => c.toBlob(res, type, q))).then(b => new Promise(res => asURL(b, res))); }
-function hydrate(root){
+function toURL(c, type, q){ type = type || 'image/png'; return (c.convertToBlob ? c.convertToBlob({ type, quality: q }) : new Promise(res => c.toBlob(res, type, q))).then(b => { if (!b) throw new Error('no picture made'); return new Promise(res => asURL(b, res)); }).catch(e => { if (c.toDataURL) return c.toDataURL(type, q); throw e; }); }   // i.FF44 (v74.175): a failed or empty conversion falls back to the canvas's own data address where it has one; with none, the caller's failure path
+function hydrate(root, later){   // later (v74.189, p.TS15): the new paintings' places read in the next frame, after its own layout, not at once
   let norm = null;   // the cache's keys without their night-light mark, worked out once per call (not once per picture)
-  const near = [], Hs = innerHeight;   // paintings on or near the screen go to the front of the queue (v68)
+  const near = [], wait = [], Hs = innerHeight;   // paintings on or near the screen go to the front of the queue (v68)
   root.querySelectorAll('img.paint:not(.ready)').forEach(cv => {
     const key = cv.dataset.key, src = paintCache.get(key);
     if (src){ blit(src, cv, false); return; }
@@ -3364,10 +3459,16 @@ function hydrate(root){
     if (!norm) norm = [...paintCache].map(([k, v]) => [k.replace(/~L[1-3](?=\|)/, ''), v]);
     for (const [k, v] of norm){ if (k.startsWith(base)){ blit(v, cv, false); cv.classList.add('stale'); break; } }
     if (paintQueue.includes(key)) return;
+    if (later){ wait.push([cv, key]); return; }
     const r = cv.getBoundingClientRect();
     if (r.bottom > -Hs * .5 && r.top < Hs * 1.5) near.push(key); else paintQueue.push(key);
   });
   if (near.length) paintQueue.unshift(...near);
+  if (wait.length) requestAnimationFrame(() => {   // v74.189: placed in the frame, the page laid out once
+    const soon = [];
+    for (const [cv, key] of wait){ if (!cv.isConnected || paintQueue.includes(key)) continue; const r = cv.getBoundingClientRect(); if (r.bottom > -innerHeight * .5 && r.top < innerHeight * 1.5) soon.push(key); else paintQueue.push(key); }
+    if (soon.length) paintQueue.unshift(...soon); pump();
+  });
   pump();
 }
 /*@end-page-only*/
@@ -3411,7 +3512,7 @@ function tidyCache(){
     const imgs = [...document.querySelectorAll('img.paint')], used = new Set(imgs.map(c => c.dataset.key)), shown = new Set(imgs.map(c => c.getAttribute('src')));
     for (const k of [...paintCache.keys()]){
       const old = k.slice(k.lastIndexOf('|') + 1) !== phaseName;
-      if ((old || (!used.has(k) && (paintCache.size > 48 || k.startsWith('R|')))) && !shown.has(paintCache.get(k))){ freePaint(paintCache.get(k)); paintCache.delete(k); lampsOf.delete(k); }
+      if ((old || (!used.has(k) && (paintCache.size > PAINT_CACHE_MAX || k.startsWith('R|')))) && !shown.has(paintCache.get(k))){ freePaint(paintCache.get(k)); paintCache.delete(k); lampsOf.delete(k); }
     }
   }, 1500);
 }
@@ -3528,7 +3629,7 @@ function makeCloudSprites(){
     for (const [n, u] of out){ spriteURLs[n] = u; st.setProperty(n, `url(${u})`); }
     document.body.classList.add('painted-clouds');
     setTimeout(() => Object.values(old).forEach(u => URL.revokeObjectURL(u)), 4000);
-  });
+  }, e => console.error('cloud sprites failed', e));   // i.FF44 (v74.175): a conversion that fails is handled; the clouds keep their unpainted look
 }
 /* the white dashes flowing down each stream: eight copies of the dashed line, each a step further along,
    fading into one another in turn. The browser animates the fades by itself, so the page does no work for them */
@@ -4132,7 +4233,7 @@ function paintDepths(ctx, W, H, S, O){
 /* saved as JPEG, which has no see-through parts: a background that needs them must be saved as PNG */
 const BACKDROPS = [
   { id: 'firm-bg', k: 1.25, paint: (c, W, H, S) => paintNight(c, W, H, S) },
-  { id: 'aether-bg', k: 1.3, paint: (c, W, H, S) => paintBackdrop(c, W, H, S) },
+  { id: 'aether-bg', k: AETHER_BG_K, paint: (c, W, H, S) => paintBackdrop(c, W, H, S) },
   { id: 'roots-bg', k: 1.25, paint: (c, W, H, S) => paintDepths(c, W, H, S) }
 ];
 /*@page-only*/
@@ -4145,9 +4246,9 @@ function paintStill(i){
   const b = BACKDROPS[i], zone = $('zone-' + i), W = zone.clientWidth, H = Math.round(zone.clientHeight * b.k), z = bgSize[i];
   if (!W || (z.W === W && z.H === H)) return;
   z.W = W; z.H = H;
-  const S = Math.min(1.5, DPR);
+  const S = Math.min(PAINT_SCALE_MAX, DPR);
   if (painterPool()){ sendPaint({ t: 'bg', i, W, H, S, job: ++bgJob[i], phase: phaseName, theme: THEMES.indexOf(THEME) }); return; }
-  try { const [c, ctx] = mkCanvas(W, H, S); b.paint(ctx, W, H, S); const job = ++bgJob[i]; toURL(c, 'image/jpeg', .93).then(url => { if (job === bgJob[i]) showBackdrop(i, url, H); else URL.revokeObjectURL(url); }); } catch (e) { console.error('backdrop failed', b.id, e); }
+  try { const [c, ctx] = mkCanvas(W, H, S); b.paint(ctx, W, H, S); const job = ++bgJob[i]; toURL(c, 'image/jpeg', .93).then(url => { if (job === bgJob[i]) showBackdrop(i, url, H); else URL.revokeObjectURL(url); }, e => { if (job === bgJob[i]) z.W = z.H = 0; console.error('backdrop failed', b.id, e); }); } catch (e) { console.error('backdrop failed', b.id, e); }   /* i.FF44 (v74.175): a conversion that fails is handled, the size left unmarked so the next paint tries again */
 }
 function showBackdrop(i, url, H){
   const img = $(BACKDROPS[i].id), old = img.dataset.url; img.style.height = H + 'px'; img.dataset.url = url; img.src = url;
@@ -4186,7 +4287,7 @@ function rootsCeilingSlot(){
   // the roots hang lower as they grow (rootGrow), so the canvas grows with the longest bundle
   const H = H0 + Math.round(Math.max(0, ...done.map(n => rootGrow(Math.min(n, 999)))) * H0 / 450);
   const spec = state.categories.map((c, i) => `${hash(c.id)}:${c.color.slice(1)}:${done[i]}:${rg ? Math.round(rg.padL + rg.centers[i]) : 0}`).join(',');
-  const S = Math.min(1.5, DPR);
+  const S = Math.min(PAINT_SCALE_MAX, DPR);
   const wrap = inner => `<div class="ceiling-track"><div class="snap-row" style="width:${W}px">${inner}${rootLightsHTML(W, H)}${snapPoints(rg)}</div></div>`;
   if (H <= ROOT_BAND_AT) return wrap(`<img class="paint roots-ceiling" data-key="R|${W}|${H}|${spec}|${ceilFx()}|${phaseName}" width="${Math.round(W * S)}" height="${Math.round(H * S)}" style="width:${W}px" alt="" aria-hidden="true">`);
   // very long roots: pieces 640 px tall (a whole number of pixels at every usual screen scale, so they meet without a seam),
@@ -4637,14 +4738,15 @@ function phaseAt(h){
 const livePhase = () => phaseAt(hourIn(skyCfg.tz || ''));
 const wantedPhase = () => (skyCfg.lock && PHASES[skyCfg.lock]) ? skyCfg.lock : livePhase();
 let phaseName = 'afternoon', PH = PHASES.afternoon;
+const SKY_STOPS = [0, .10, .20, .29, .334, .42, .50, .56, .62, .666, .667, .75, .83, .91, 1];   // fixed: the sky's colour stops from its top, the backdrop's gradient (skyLayer) and the colour at a height (skyAt) both read them (i.FF41, v74.175)
 function skyLayer(){
   const t = THEME.base, s = PH.sky, d = PH.depths;
-  return `linear-gradient(180deg,${t[0]} 0%,${t[1]} 10%,${t[2]} 20%,${rgba(mixC(hexRGB(t[3]), hexRGB(s[0]), .6))} 29%,${s[0]} 33.4%,${s[1]} 42%,${s[2]} 50%,${s[3]} 56%,${s[4]} 62%,${s[5]} 66.6%,${d[0]} 66.7%,${d[1]} 75%,${d[2]} 83%,${d[3]} 91%,${d[4]} 100%)`;
+  return 'linear-gradient(180deg,' + [t[0], t[1], t[2], rgba(mixC(hexRGB(t[3]), hexRGB(s[0]), .6)), s[0], s[1], s[2], s[3], s[4], s[5], d[0], d[1], d[2], d[3], d[4]].map((c, i) => c + ' ' + +(SKY_STOPS[i] * 100).toFixed(1) + '%').join(',') + ')';
 }
 /* the color of the sky gradient at a point (0 = top of the firmament, 1 = bottom of the roots), matching skyLayer() */
 function skyAt(f){
   const t = THEME.base.map(hexRGB), s = PH.sky.map(hexRGB), d = PH.depths.map(hexRGB);
-  const st = [[0, t[0]], [.10, t[1]], [.20, t[2]], [.29, mixC(t[3], s[0], .6)], [.334, s[0]], [.42, s[1]], [.50, s[2]], [.56, s[3]], [.62, s[4]], [.666, s[5]], [.667, d[0]], [.75, d[1]], [.83, d[2]], [.91, d[3]], [1, d[4]]];
+  const st = [t[0], t[1], t[2], mixC(t[3], s[0], .6), s[0], s[1], s[2], s[3], s[4], s[5], d[0], d[1], d[2], d[3], d[4]].map((c, i) => [SKY_STOPS[i], c]);   // i.FF41 (v74.175): the stops skyLayer() reads
   if (f <= 0) return st[0][1];
   for (let k = 1; k < st.length; k++) if (f <= st[k][0]){ const [a, ca] = st[k - 1], [b, cb] = st[k]; return mixC(ca, cb, (f - a) / (b - a)); }
   return st[st.length - 1][1];
@@ -4660,7 +4762,7 @@ function setFavicon(){
   const [a, b] = PH.dark ? FAV_NIGHT : FAV_DAY; swapIcon('fav-png', a); swapIcon('fav-svg', b);
 }
 function setPhaseVars(){
-  document.body.dataset.phase = phaseName;
+  document.body.dataset.phase = phaseName; document.body.classList.toggle('lit-phase', LIT_PHASES.has(phaseName));   // i.FF46 (v74.175): the lit phases marked for the styles, by the list the lights come out by
   document.body.classList.toggle('phase-dark', !!PH.dark); setFavicon();
   const st = document.documentElement.style;
   st.setProperty('--seam', rgba(PH.ceil.seam)); st.setProperty('--seam-a', rgba(PH.ceil.seam, .92));
@@ -4690,12 +4792,12 @@ function checkPhase(){ const n = wantedPhase(); if (n !== phaseName) applyPhase(
 /* signs of life by day: little moving pictures the browser animates by itself, like the fireflies at night */
 const WINGS = ['#C9A6FF', '#FFE38A', '#9FD8FF', '#FFB8D6'];
 function isleSpot(seed, d){
-  const V = ISLAND_DESIGNS[d - 1], g = V ? islandGeom(seed, 380, 370, V.shape) : islandGeom(seed, 380, 370, { rx: .43, flat: .24, top: .36, depth: .8 });
-  return (u, t, lift) => { const [x, y] = topSpot(g, u, t); return `left:${(x / 3.8).toFixed(1)}%;top:${((y - (lift || 0)) / 4.4).toFixed(1)}%`; };
+  const V = ISLAND_DESIGNS[d - 1], g = V ? islandGeom(seed, ISLE_W, ISLE_GEOM_H, V.shape) : islandGeom(seed, ISLE_W, ISLE_GEOM_H, { rx: .43, flat: .24, top: .36, depth: .8 });
+  return (u, t, lift) => { const [x, y] = topSpot(g, u, t); return `left:${(x / (ISLE_W / 100)).toFixed(1)}%;top:${((y - (lift || 0)) / (ISLE_H / 100)).toFixed(1)}%`; };
 }
 /* evening and night: moths circle each island's gazebo lamp */
 const lampsOf = new Map(), MOTH_PHASES = new Set(['evening', 'night']);
-const isleKey = (seed, color, d) => { const L = LIT_PHASES.has(phaseName) ? lightRoll(seed) : 0; return `I|${seed}|${color}~${d}${L ? '~L' + L : ''}|${phaseName}`; };
+const isleKey = (seed, color, d) => { const L = LIT_PHASES.has(phaseName) ? lightRoll(seed) : 0; return slotKey('I', seed, `${color}~${d}${L ? '~L' + L : ''}`); };
 function mothsHTML(lamp){
   if (!lamp) return '';
   let h = `<span class="lf-moths" style="left:${(lamp[0] / 3.8).toFixed(1)}%;top:${(lamp[1] / 4.4).toFixed(1)}%">`;
@@ -4827,6 +4929,7 @@ const SKY_FX = { mist: 'aether-mist', light: 'aether-light' };
 function skyFx(k){ try { return localStorage.getItem(SKY_FX[k]) !== 'off'; } catch (e) { return true; } }
 function setSkyFx(k, on){ try { localStorage.setItem(SKY_FX[k], on ? 'on' : 'off'); } catch (e) {} document.body.classList.toggle('no-' + k, !on); skyMotion(); }
 document.body.classList.toggle('no-mist', !skyFx('mist')); document.body.classList.toggle('no-light', !skyFx('light'));
+document.documentElement.style.setProperty('--foot-fade-from', AETHER_FOOT_FADE.from + 'px'); document.documentElement.style.setProperty('--foot-fade-to', AETHER_FOOT_FADE.to + 'px');   // i.FF57 (v74.178): the light's fade read by the styles from the one name
 function skyNeeds(){
   const z = $('zone-1'), sc = $('scroll-1'); if (!z || !sc || !z.clientWidth) return null;
   const W = z.clientWidth, Hv = z.clientHeight, Hb = Math.round(Hv * BACKDROPS[1].k), R = Math.max(0, sc.scrollHeight - sc.clientHeight);
@@ -4838,12 +4941,12 @@ function paintAetherSky(force){
   if (!force && p && p.W === n.W && p.Hb === n.Hb && p.phase === n.phase && Math.abs(p.ext - n.ext) < 16 && Math.abs(p.lift - n.lift) < 24) return;
   if (!force && tallWait(1)) return;
   if (tallBusy[1] && painterPool()){ tallAgain[1] = force ? 2 : Math.max(tallAgain[1], 1); return; }   // one at a time: the newest need goes when this one is back
-  const S = tallScale(1, n, Math.min(1.5, DPR)), job = ++skyJob; skyPending = n;
+  const S = tallScale(1, n, Math.min(PAINT_SCALE_MAX, DPR)), job = ++skyJob; skyPending = n;
   if (painterPool()){ tallBusy[1] = true; tallFillIn(1); sendTall(1, { t: 'sky', W: n.W, Hb: n.Hb, Hv: n.Hv, ext: n.ext, lift: n.lift, S, job, phase: phaseName, theme: THEMES.indexOf(THEME) }); return; }
   try {
     const o = paintSkyLayers(n.W, n.Hb, n.Hv, n.ext, n.lift, S);
     Promise.all([toURL(o.sky, 'image/jpeg', .93), toURL(o.sea, 'image/png'), o.body ? toURL(o.body.c, 'image/png') : Promise.resolve(''), toURL(o.mist, 'image/png')])
-      .then(([sky, sea, body, mist]) => { if (job === skyJob) showSky({ sky, sea, body, mist, box: o.body && o.body.box }); else [sky, sea, body, mist].forEach(freePaint); });
+      .then(([sky, sea, body, mist]) => { if (job === skyJob) showSky({ sky, sea, body, mist, box: o.body && o.body.box }); else [sky, sea, body, mist].forEach(freePaint); }, e => tallFailed(1, job, String(e), e && e.name));   // i.FF44 (v74.175): a failed conversion takes the tall sky's failure path, as a painting error does
   } catch (e){ tallFailed(1, job, String(e), e && e.name); }
 }
 function scheduleSky(){ if (!SKY_TALL) return; clearTimeout(skyT); skyT = setTimeout(paintAetherSky, 700); }
@@ -4984,10 +5087,10 @@ function paintFirmTall(force){
   if (!force && p && firmSame(p, n)) return;
   if (!force && tallWait(0)) return;   // off the screen, or during a victory: a little later
   if (tallBusy[0] && painterPool()){ tallAgain[0] = force ? 2 : Math.max(tallAgain[0], 1); return; }   // one at a time
-  const S = tallScale(0, n, Math.min(1.5, DPR)), job = ++firmJob; firmPending = n;
+  const S = tallScale(0, n, Math.min(PAINT_SCALE_MAX, DPR)), job = ++firmJob; firmPending = n;
   if (painterPool()){ tallBusy[0] = true; tallFillIn(0); sendTall(0, Object.assign({ t: 'firm', S, job }, n)); return; }
   try { const o = paintFirmLayers(Object.assign({ S }, n));
-    Promise.all([toURL(o.sky, 'image/jpeg', .93), toURL(o.far, 'image/png'), toURL(o.near, 'image/png')]).then(([sky, far, near]) => { if (job === firmJob) showFirm({ sky, far, near }); else [sky, far, near].forEach(freePaint); });
+    Promise.all([toURL(o.sky, 'image/jpeg', .93), toURL(o.far, 'image/png'), toURL(o.near, 'image/png')]).then(([sky, far, near]) => { if (job === firmJob) showFirm({ sky, far, near }); else [sky, far, near].forEach(freePaint); }, e => tallFailed(0, job, String(e), e && e.name));   // i.FF44 (v74.175): a failed conversion takes the tall sky's failure path
   } catch (e){ tallFailed(0, job, String(e), e && e.name); }
 }
 function scheduleFirm(){ if (!FIRM_TALL) return; clearTimeout(firmT); firmT = setTimeout(paintFirmTall, 700); }
@@ -5061,10 +5164,10 @@ function paintDeepTall(force){
   if (!force && p && deepSame(p, n)) return;
   if (!force && tallWait(2)) return;
   if (tallBusy[2] && painterPool()){ tallAgain[2] = force ? 2 : Math.max(tallAgain[2], 1); return; }   // one at a time
-  const S = tallScale(2, n, Math.min(1.25, DPR)), job = ++deepJob; deepPending = n;
+  const S = tallScale(2, n, Math.min(DEEP_SCALE_MAX, DPR)), job = ++deepJob; deepPending = n;
   if (painterPool()){ tallBusy[2] = true; tallFillIn(2); sendTall(2, Object.assign({ t: 'deep', S, job }, n)); return; }
   try { const o = paintDeepLayers(Object.assign({ S }, n));
-    Promise.all([toURL(o.sky, 'image/jpeg', .93)].concat(['mist', 'furthest', 'far', 'mid', 'near'].map(k => toURL(o[k], 'image/png')))).then(([sky, mist, furthest, far, mid, near]) => { if (job === deepJob) showDeep({ sky, mist, furthest, far, mid, near }); else [sky, mist, furthest, far, mid, near].forEach(freePaint); });
+    Promise.all([toURL(o.sky, 'image/jpeg', .93)].concat(['mist', 'furthest', 'far', 'mid', 'near'].map(k => toURL(o[k], 'image/png')))).then(([sky, mist, furthest, far, mid, near]) => { if (job === deepJob) showDeep({ sky, mist, furthest, far, mid, near }); else [sky, mist, furthest, far, mid, near].forEach(freePaint); }, e => tallFailed(2, job, String(e), e && e.name));   // i.FF44 (v74.175): a failed conversion takes the tall sky's failure path
   } catch (e){ tallFailed(2, job, String(e), e && e.name); }
 }
 function scheduleDeep(){ if (!DEEP_TALL) return; clearTimeout(deepT); deepT = setTimeout(paintDeepTall, 700); }
@@ -5226,7 +5329,7 @@ function skyFxSettingsHTML(){
 }
 function skyPillHTML(){ const l = skyCfg.lock; if (!l || !PHASES[l]) return ''; return `<button class="btn btn-glass sky-pill" data-action="sky-live" aria-label="The sky is held at ${esc(PHASE_LABEL[l].toLowerCase())}. Follow the clock again">${esc(PHASE_LABEL[l])} sky \u00b7 back to now</button>`; }
 function renderAether(){
-  const lvl = levelOf(state.xp), into = state.xp % 100;
+  const lvl = levelOf(state.xp), into = state.xp % XP_LEVEL;
   const startW = (ui.prevInto != null && ui.prevInto <= into) ? ui.prevInto : into;
   const follow = state.quests.find(q => q.id === state.followId && q.status === 'active');
   const rumors = state.quests.filter(q => q.status === 'rumor').sort((a, b) => a.created - b.created);
@@ -5257,7 +5360,7 @@ function hudHTML(lvl, into, startW, follow){   // v74.145: the aether's head (th
       <div class="hud-stats">
         <span>Level ${lvl}, <em>${esc(rankOf(lvl))}</em></span>
         <span class="xp" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${into}"><span id="xpfill" style="width:${startW}%"></span></span>
-        <span class="xp-note">${100 - into} XP to level ${lvl + 1}</span>
+        <span class="xp-note">${XP_LEVEL - into} XP to level ${lvl + 1}</span>
       </div>
     </div>
     <div class="hud-side">
@@ -5286,8 +5389,8 @@ function renderAetherSome(ids){   // v74.145 (p.TS15's remainder, G.VIII,B.1): a
     if (shown.length !== qs.length || qs.some((q, k) => q.id !== shown[k])) return false;   // the island's quests and their order set its ladder
     redo.push([box, c, qs]);
   }
-  for (const [box, c, qs] of redo){ box.innerHTML = ladderHTML(c, qs); hydrate(box); }
-  const lvl = levelOf(state.xp), into = state.xp % 100, startW = (ui.prevInto != null && ui.prevInto <= into) ? ui.prevInto : into;
+  for (const [box, c, qs] of redo){ box.innerHTML = ladderHTML(c, qs); hydrate(box, true); }   // v74.189 (p.TS15): its new paintings' places read in the next frame
+  const lvl = levelOf(state.xp), into = state.xp % XP_LEVEL, startW = (ui.prevInto != null && ui.prevInto <= into) ? ui.prevInto : into;
   const follow = state.quests.find(q => q.id === state.followId && q.status === 'active');
   head.outerHTML = hudHTML(lvl, into, startW, follow); ui.prevInto = into;
   if (startW !== into) requestAnimationFrame(() => requestAnimationFrame(() => { const f = $('xpfill'); if (f) f.style.width = into + '%'; }));
@@ -5306,7 +5409,7 @@ const ISLET_NAMES = ['Jungle', 'Golden Meadow', 'Pond Garden', 'Blossom Grove', 
   'Wildflower Knoll', 'Stone Spire', 'Reed Pond', 'Ruined Pillars', 'Flower Meadow', 'Crystal Roots', 'Spring Falls', 'Stone Lantern', 'Twin Islet'];   // the older kinds (v43)
 const ISLAND_NAMES = ['The First Island', 'Forest Heart', 'Lake Isle', 'Terraced Hill', 'Blossom Orchard', 'Windmill Meadow', 'Crag and Falls', 'Brook and Bridge'];
 const isLook = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
-function isletAuto(q){ return isLook(q.autoLook, ISLET_KINDS.length) ? q.autoLook : hash(q.id) % 10; }
+function isletAuto(q){ return isLook(q.autoLook, ISLET_KINDS.length) ? q.autoLook : hash(q.id) % FIRST_KINDS; }
 function isletLook(q){ return isLook(q.look, ISLET_KINDS.length) ? q.look : isletAuto(q); }
 // a new pick leans gently towards looks nobody is using: one that's unused is twice as likely as one already showing
 function pickLook(n, inUse, rare){ let t = 0; const w = []; for (let k = 0; k < n; k++){ t += (inUse.has(k) ? 1 : 2) * (rare ? rare(k) : 1); w.push(t); } const x = Math.random() * t; return Math.max(0, w.findIndex(v => x < v)); }
@@ -5315,7 +5418,7 @@ function newIsletLook(){ return pickLook(ISLET_KINDS.length, new Set(state.quest
 function newIslandLook(){ return pickLook(ISLAND_DESIGNS.length + 1, new Set(Object.values(islandDesigns()))); }
 // islands as they'd be left to themselves; categories from before version 26 keep the island they always had
 function islandDesignsAuto(){
-  const n = 7, used = new Set(), out = {};   // the old rule always counts the seven islands that existed then, so no older island changes
+  const n = 7, used = new Set(), out = {};   // fixed: the old rule always counts the seven islands that existed then, so no older island changes (i.FF45, v74.175: marked)
   [...state.categories].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).forEach(c => {
     let d = hash('isle:' + c.id) % n;
     if (used.size < n) while (used.has(d)) d = (d + 1) % n;
@@ -5364,15 +5467,16 @@ function ladderHTML(c, qs){
 /* the add tile (v50): the ghost of a Spring Falls islet, softly shaded, with a dotted outline and a plus */
 function addTileHTML(c, n, gx, gy){
   const st = `--d:${(-(hash('add:' + c.id) % 60) / 10).toFixed(1)}s;` + (gx ? `--gx:${gx}px;` : '') + (gy ? `--gy:${gy}px` : '');
-  return `<button class="islet islet-add${n % 2 ? ' ev' : ''}" data-action="new" data-cat="${c.id}" aria-label="Add a quest to ${esc(c.name)}"${st ? ` style="${st}"` : ''}><span class="add-wrap"><img class="add-ghost day" src="${ghostIsletURL(false)}" alt="" aria-hidden="true"><img class="add-ghost night" src="${ghostIsletURL(true)}" alt="" aria-hidden="true"></span></button>`;
+  return `<button class="islet islet-add${n % 2 ? ' ev' : ''}" data-action="new" data-cat="${c.id}" aria-label="Add a quest to ${esc(c.name)}"${st ? ` style="${st}"` : ''}><span class="add-wrap"><img class="add-ghost day" src="${ghostIsletURL(false)}" width="${ghostDim(false)[0]}" height="${ghostDim(false)[1]}" alt="" aria-hidden="true"><img class="add-ghost night" src="${ghostIsletURL(true)}" width="${ghostDim(true)[0]}" height="${ghostDim(true)[1]}" alt="" aria-hidden="true"></span></button>`;
 }
 /* the add outline (v53): a Cascade islet (its low hill and tree, its pond and falls), softly shaded, with bold dotted lines and a plus
    at the middle of the islet. Painted once by day and once for night, when the inside is darker (and the CSS adds a soft glow). */
-const ghostURLs = {};
+const ghostURLs = {}, ghostDims = {};   // v74.174 (detour 11d): each ghost picture's drawn size in pixels, the width and height its <img> carries
+const GHOST_W = 190, GHOST_H = 177;   // fixed: the Add tile's picture's drawing size in CSS pixels, read by ghostIsletURL(); each picture carries the pixel size it was drawn at as its width and height, so its height is held before it decodes (v74.173 and v74.174, detour 11d)
 function ghostIsletURL(night){
   const key = night ? 'night' : 'day'; if (ghostURLs[key]) return ghostURLs[key];
   try {
-    const W = 190, H = 177, S = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S);
+    const W = GHOST_W, H = GHOST_H, S = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S); ghostDims[key] = [c.width, c.height];
     const x = c.getContext('2d'); x.scale(S, S);
     const g = islandGeom(5231, W, H, { rx: .45, flat: .32, top: .5, depth: .66 }), st = (g.xR - g.xL) / 160;
     const mcx = g.cx - .18 * g.rx, mw = g.rx * .55, base = X => { const by = g.backY(X), fy = g.lipY(X); return by + (fy - by) * .4; };
@@ -5399,10 +5503,11 @@ function ghostIsletURL(night){
     x.lineWidth = 6.4; x.strokeStyle = 'rgba(9,45,105,.4)'; plus(); x.lineWidth = 3.4; x.strokeStyle = '#fff'; plus();
     ghostURLs[key] = c.toDataURL('image/png');
   } catch (e) {   // if the islet can't be drawn, a dotted oval with a plus
-    ghostURLs[key] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 177"><ellipse cx="95" cy="80" rx="60" ry="36" fill="rgba(9,45,105,.3)" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><path d="M84 80h22M95 69v22" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>');
+    ghostDims[key] = [GHOST_W, GHOST_H]; ghostURLs[key] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + GHOST_W + ' ' + GHOST_H + '"><ellipse cx="' + GHOST_W / 2 + '" cy="80" rx="60" ry="36" fill="rgba(9,45,105,.3)" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><path d="M' + (GHOST_W / 2 - 11) + ' 80h22M' + GHOST_W / 2 + ' 69v22" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>');
   }
   return ghostURLs[key];
 }
+function ghostDim(night){ ghostIsletURL(night); return ghostDims[night ? 'night' : 'day'] || [GHOST_W, GHOST_H]; }   // v74.174 (detour 11d): the size a ghost picture was drawn at
 /* each sign hangs at its own length, offset and tilt (v50) */
 function signVary(id){ const r = rng(hash('sign:' + id)); return `--rot:${((r() - .5) * 5).toFixed(1)}deg;--sxo:${((r() - .5) * 20).toFixed(0)}px;--rope:${(6 + r() * 7).toFixed(0)}px`; }
 const PIPS_MAX = 8;   // fixed: the most steps an islet shows as pips (more show as «n of total»), a design choice, read by isletHTML() and renderAetherSome() (v74.146)
@@ -5441,6 +5546,7 @@ function glowImg(r, col, op, attrs){
   return `<image ${attrs || ''} href="${g.url}" x="${(-g.e).toFixed(2)}" y="${(-g.e).toFixed(2)}" width="${(2 * g.e).toFixed(2)}" height="${(2 * g.e).toFixed(2)}" opacity="${op}"/>`;
 }
 /* the soft glow along each constellation's line, blurred once into a picture (same blur, same clipping box as before) */
+const GLOW_CACHE_MAX = 60;   // fixed: the thread glows kept, at most, a design value named once (i.FF42, v74.175)
 const threadCache = new Map(), tileSets = new Map(), tileWork = new Map();   // v74.136: tileWork, where each island's paused glow stopped;   // v74.122 (p.BW19): tileSets, each island's glow tiles, kept exactly while they are shown
 const GLOW_ONE = 8192;   // fixed: a thread glow up to this many device pixels tall stays one picture, as before (every island of a world like the user's, at their screen's scale)
 const GLOW_TILE = 4096;   // fixed: a taller glow is drawn in tiles this tall, counted from the column's foot (p.BW19): a new star redraws only its own tile, and no canvas nears a browser's limit
@@ -5459,7 +5565,7 @@ function threadGlowImg(pts, col, d, isle, budget){   // v74.135: budget, at most
     const sh = blurBy(x, 2.8 * s, col, cw); x.strokeStyle = col; x.lineWidth = 9 * s; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 4;
     x.beginPath(); xs.forEach((px, k) => { const X = (px - bx) * s - sh, Y = (ys[k] - by) * s; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke();
     g = { url: spriteURL(c.toDataURL('image/png')), x: bx, y: by, w: cw / s, h: ch / s }; threadCache.set(key, g);
-    if (threadCache.size > 60){ const k0 = threadCache.keys().next().value; URL.revokeObjectURL(threadCache.get(k0).url); threadCache.delete(k0); }
+    if (threadCache.size > GLOW_CACHE_MAX){ const k0 = threadCache.keys().next().value; URL.revokeObjectURL(threadCache.get(k0).url); threadCache.delete(k0); }
   }
   return `<image href="${g.url}" x="${g.x.toFixed(2)}" y="${g.y.toFixed(2)}" width="${g.w.toFixed(2)}" height="${g.h.toFixed(2)}" opacity=".36"/>`;
 }
@@ -5825,7 +5931,7 @@ function settingsBody(){
   const cats = state.categories;
   const rows = cats.map((c, i) => {
     const count = state.quests.filter(q => q.categoryId === c.id).length;
-    const other = cats.find(x => x.id !== c.id);
+    const other = cats.find(x => x.id !== c.id);   // i.FF39 (v74.175): none once another tab removes the last other island; then no confirm is drawn, as its action does nothing without one
     return `<li class="cat-row">
       <span class="cat-face"><button class="swatch" style="background:${c.color}" data-action="color-open" data-id="${c.id}" aria-label="Change color of ${esc(c.name)}" aria-expanded="${ui.colorOpen === c.id}"></button><button class="look-btn" data-action="island-look" data-id="${c.id}" aria-label="Change the look of the ${esc(c.name)} island" title="Island look">${ISLE_ICON}</button></span>
       <input class="ink-in" data-catname="${c.id}" value="${esc(c.name)}" aria-label="Category name" maxlength="40" autocomplete="off">
@@ -5833,7 +5939,7 @@ function settingsBody(){
       <button class="mini" data-action="cat-down" data-id="${c.id}" aria-label="Move ${esc(c.name)} down"${i === cats.length - 1 ? ' disabled' : ''}>↓</button>
       <button class="mini mini-danger" data-action="cat-del" data-id="${c.id}"${cats.length === 1 ? ' disabled' : ''}>Remove</button>
       ${ui.colorOpen === c.id ? `<div class="palette">${PALETTE.map((p, k) => `<button style="background:${p}" data-action="set-color" data-id="${c.id}" data-color="${p}" aria-label="${PALETTE_NAMES[k]}" aria-pressed="${c.color === p}"></button>`).join('')}</div>` : ''}
-      ${ui.confirm === 'cat:' + c.id ? `<div class="cat-confirm"><span>${count ? `Its ${count} quest${count > 1 ? 's' : ''} will move to ${esc(other.name)}.` : 'Remove this category?'}</span>
+      ${ui.confirm === 'cat:' + c.id && other ? `<div class="cat-confirm"><span>${count ? `Its ${count} quest${count > 1 ? 's' : ''} will move to ${esc(other.name)}.` : 'Remove this category?'}</span>
         <button class="btn btn-danger btn-sm confirm-yes" data-action="cat-del-yes" data-id="${c.id}">Yes, remove it</button><button class="btn btn-quiet btn-sm" data-action="confirm-no">Keep it</button></div>` : ''}
     </li>`;
   }).join('');
@@ -5851,6 +5957,7 @@ function settingsBody(){
     <p class="s-note">Your quests live in this browser, on this device. Export a backup now and then, so clearing your browser data can't erase them. You can also import a backup to move your aether to another device or browser.</p>
     ${safariNoteHTML()}
     ${!canSave ? `<p class="s-note" style="color:#9E2F4D"><em>This browser isn't letting the page save right now, so export a backup before you close it.</em></p>` : ''}
+    ${copyTooBig ? `<p class="s-note"><em>Your world is too big for this browser's small storage to keep a second copy as well, so an older version of the app couldn't open it here. Your quests are safe in the database.</em></p>` : ''}
     ${keptRaw() != null ? `<p class="s-note" style="color:#9E2F4D"><em>A saved world this page couldn't read is kept in this browser, untouched${held ? ", and nothing is saved over it until there's room" : ''}.</em></p>
     <div class="j-actions" style="margin-top:6px">${ui.confirm === 'kept' ? `<p class="confirm-q">Remove the kept copy from this browser? It can't be undone, so download it first.</p><button class="btn btn-danger confirm-yes" data-action="kept-remove-yes">Yes, remove it</button><button class="btn btn-ghost" data-action="confirm-no">Keep it</button>`
       : `<button class="btn btn-leaf" data-action="kept-download">Download it</button>${held ? '' : '<button class="btn btn-quiet" data-action="kept-remove">Remove it</button>'}`}</div>` : ''}
@@ -5861,7 +5968,7 @@ function settingsBody(){
     ${imp ? importChoiceHTML()
       : `<div class="j-actions" style="margin-top:12px"><button class="btn btn-leaf" data-action="export">Export a backup</button><button class="btn btn-ghost" data-action="import">Import a backup</button></div>`}
     ${keepSwitchHTML()}
-    <p class="f-err" role="alert" style="margin-top:12px">${esc(ui.settingsErr)}</p><p class="s-note app-version">Aether Quests, version 74.161 (December 3, 2026)</p></div>
+    <p class="f-err" role="alert" style="margin-top:12px">${esc(ui.settingsErr)}</p><p class="s-note app-version">Aether Quests, version 74.189 (December 13, 2026)</p></div>
   ${rememberSettingsHTML()}
   <div class="j-section"><h3 class="j-h">Start over</h3>
     ${ui.confirm === 'reset' ? `<div class="j-actions" style="margin-top:6px"><p class="confirm-q">${sync.token ? 'Erase every quest and category and reset your level, here and on every device that syncs with this one?' : 'Erase every quest and category, and reset your level?'} Export a backup first if you might want them back.</p>
@@ -5939,6 +6046,7 @@ function closeJournal(){
 }
 
 /* ================= navigation ================= */
+const NAV_LOCK_MS = 1600, SCROLL_QUIET_MS = 140, SWIPE_MS = 900, SWIPE_PX = 110;   // fixed: the moves' timings, design values named once (i.FF38, v74.175): a move between realms holds the next off for 1.6 s, a scroll is over once 0.14 s pass with no scroll event, and a touch swipe of 110 px within 0.9 s moves between realms; the edge rule's own numbers are named with it
 /* the realms from the top, by their names: 0 the firmament, 1 the aether, 2 the roots (the Moon Garden adds its own name here, at its place). A realm's
    number is its name; its place is where it stands in this list, and every use of a place goes through the helpers below (the Realm order card, v74.52) */
 const REALM_ORDER = [0, 1, 2];   // fixed: the realms' order from the top, the one place it is written
@@ -5955,7 +6063,7 @@ function edgeButton(z, up, cls){   // a realm's button to the realm above or bel
 }
 // TEMPORARY (item 20b, the user's debugging aid, November 22: likely taken out later): the realm left, remembered on this device while
 // the switch is on, its default. To take it out: delete REMEMBER_KEY to rememberSettingsHTML() below, their calls marked item 20b in go(),
-// the start, Settings and the events, and REMEMBER_KEY in the static checks' known keys (aether-app-tests/tests/static_checks_test.py).
+// the start, Settings and the events, and REMEMBER_KEY in the static checks' known keys; since v74.165 also REMEMBER_PLACE_KEY to the two listeners after restorePlace(), with placeSoon() in the scroll listener, restorePlace() in the start and REMEMBER_PLACE_KEY in those known keys (aether-app-tests/tests/static_checks_test.py).
 const REMEMBER_KEY = 'aether-remember';   // device-local, never in the world: the realm's name while the switch is on, 'off' while it is off
 function rememberOn(){ try { return localStorage.getItem(REMEMBER_KEY) !== 'off'; } catch (e) { return false; } }   // on unless chosen off; off where storage throws
 function rememberedRealm(){   // the remembered realm's name, read through the list: null while off, with none kept, or with a name the list lacks
@@ -5963,17 +6071,42 @@ function rememberedRealm(){   // the remembered realm's name, read through the l
   return v !== null && /^\d+$/.test(v) && REALM_ORDER.includes(+v) ? +v : null;
 }
 function rememberRealm(z){ if (rememberOn()) try { localStorage.setItem(REMEMBER_KEY, String(z)); } catch (e) {} }
-function setRemember(on){ try { localStorage.setItem(REMEMBER_KEY, on ? String(ui.zone) : 'off'); } catch (e) {} }   // on keeps the realm you are in
+const placeSeen = [];   // TEMPORARY (item 20b; v74.184, item 16, i.FF6's hide): the realms whose place is saved since their last scroll, so a hide with nothing scrolled reads no scroll position (no style update forced)
+function setRemember(on){ try { localStorage.setItem(REMEMBER_KEY, on ? String(ui.zone) : 'off'); if (!on){ localStorage.removeItem(REMEMBER_PLACE_KEY); placeSeen.length = 0; } } catch (e) {} }   // on keeps the realm you are in; off forgets the places too (p.RP9)
+const REMEMBER_PLACE_KEY = 'aether-remember-place';   // TEMPORARY (item 20b; the user's answer 4 of December 3, the p.RP family): device-local, never in the world: where in each realm the view was, by the realm's name, while the switch is on
+const PLACE_SETTLE_MS = 250;   // fixed: a scroll's end, its place saved this long after its last step (p.RP4: one write a scroll, not one a frame)
+const PLACE_POLL_MS = 100;   // fixed: how often the start sets the place again while its realm grows past it (p.RP20), a design constant
+const PLACE_GROW_MS = 8000;   // fixed: how long the start keeps setting the place again while its realm grows past it (p.RP1), a bound only: it stops at the place, or at the user's own scroll
+function rememberedPlaces(){ try { const p = JSON.parse(localStorage.getItem(REMEMBER_PLACE_KEY) || '{}'); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch (e) { return {}; } }   // TEMPORARY (item 20b)
+const restoring = [];   // TEMPORARY (item 20b, p.RP20): the realms whose place the start's restore still holds; their place not saved over meanwhile
+function rememberPlace(z){ const sc = scrollers[z]; if (!sc || !rememberOn() || restoring[z]) return; const p = rememberedPlaces(); p[z] = { top: Math.round(sc.scrollTop), left: Math.round(sc.scrollLeft) }; try { localStorage.setItem(REMEMBER_PLACE_KEY, JSON.stringify(p)); placeSeen[z] = true; } catch (e) {} }   // TEMPORARY (item 20b)
+const placeT = [];
+function placeSoon(z){ placeSeen[z] = false; clearTimeout(placeT[z]); placeT[z] = setTimeout(() => rememberPlace(z), PLACE_SETTLE_MS); }   // TEMPORARY (item 20b): a realm's place saved at its scroll's end
+function restorePlace(z){   // TEMPORARY (item 20b): the start's realm opened where it was left, once it is drawn, and again while it grows past the place (p.RP1), clamped to its end (p.RP7)
+  const p = rememberedPlaces()[z], sc = scrollers[z]; if (!p || !sc || !rememberOn()) return;
+  const want = Math.max(0, +p.top || 0), wantLeft = Math.max(0, +p.left || 0);
+  const apply = () => { const top = Math.min(want, Math.max(0, sc.scrollHeight - sc.clientHeight)); sc.scrollTop = top; sc.scrollLeft = Math.min(wantLeft, Math.max(0, sc.scrollWidth - sc.clientWidth)); return top >= want; };
+  apply(); restoring[z] = true; const endAt = Date.now() + PLACE_GROW_MS, hand = ['pointerdown', 'wheel', 'touchstart', 'keydown'];   // v74.170 (p.RP20): held over the whole window: the start's drawing replaces a realm's content and the browser clamps the place to the shorter content for a moment
+  const stop = () => { restoring[z] = false; hand.forEach(x => document.removeEventListener(x, stop, true)); sc.removeEventListener('scroll', back); };
+  const back = () => { if (restoring[z] && Math.round(sc.scrollTop) < Math.min(want, Math.round(sc.scrollHeight - sc.clientHeight)) - 1) apply(); };   // a clamp, set right back as the realm regrows
+  hand.forEach(x => document.addEventListener(x, stop, { capture: true, passive: true })); sc.addEventListener('scroll', back, { passive: true });   // only the user's own hand ends it: a press, a wheel, a touch or a key anywhere
+  const tick = () => { if (!restoring[z]) return; if (String(ui.zone) !== String(z) || Date.now() > endAt) return stop(); apply(); setTimeout(tick, PLACE_POLL_MS); };
+  setTimeout(tick, PLACE_POLL_MS);
+}
+addEventListener('pagehide', () => rememberPlace(ui.zone));   // TEMPORARY (item 20b): a reload straight after a scroll keeps its place (p.RP5)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && !placeSeen[ui.zone]) rememberPlace(ui.zone); });   // TEMPORARY (item 20b); since v74.184 (item 16, i.FF6's hide) only when the realm scrolled since its place was saved
 const REMIND_AFTER_MS = 1600;   // fixed: a design delay, the reminder after the start's own notices (the refused notice comes at 1.3 s)
 const REMIND_KEY = 'aether-export-remind';   // SY12 (v74.64): device-only: how often to remind, and when it last did (Claude's first draft, the user's look at the end)
 function remindRead(){ try { const r = JSON.parse(localStorage.getItem(REMIND_KEY) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } }
 function remindWrite(r){ try { localStorage.setItem(REMIND_KEY, JSON.stringify(r)); } catch (e) {} }
-const REMIND_EVERY = { auto: 'Every 2 weeks, or every month with sync on', 7: 'Every week', 14: 'Every 2 weeks', 30: 'Every month', 90: 'Every 3 months', off: 'Never' };   // fixed: the choices offered, in days (the user's defaults: two weeks, a month with sync)
-function remindDays(r){ const e = String((r || remindRead()).every || 'auto'); if (e === 'off') return 0; if (e === 'auto') return sync && sync.token ? 30 : 14; return REMIND_EVERY[e] && +e > 0 ? +e : 14; }   // fixed: the user's defaults, every two weeks while sync is off, every month while it is on
-function setRemind(v){ const r = remindRead(); r.every = Object.prototype.hasOwnProperty.call(REMIND_EVERY, v) ? String(v) : 'auto'; remindWrite(r); }
-function remindSettingsHTML(){
-  const cur = String(remindRead().every || 'auto'), opt = v => `<option value="${v}"${v === cur ? ' selected' : ''}>${REMIND_EVERY[v]}</option>`;
-  return `<p class="s-note"><label for="s-remind">Remind me to export a backup:</label> <select id="s-remind" name="s-remind">${['auto', '7', '14', '30', '90', 'off'].map(opt).join('')}</select></p>`;
+const REMIND_DEFAULT = '14';   // fixed: the user's default, every two weeks (their answer 6 of December 3: the combined choice, two weeks or a month with sync on, taken out)
+const REMIND_EVERY = { 7: 'Every week', 14: 'Every 2 weeks', 30: 'Every month', 90: 'Every 3 months', off: 'Never' };   // fixed: the choices offered, in days, each one interval (the user's answer 6 of December 3)
+function remindDays(r){ const e = String((r || remindRead()).every || REMIND_DEFAULT); if (e === 'off') return 0; return REMIND_EVERY[e] && +e > 0 ? +e : +REMIND_DEFAULT; }   // a choice the app doesn't offer (an earlier build's 'auto') counts as the default
+function setRemind(v){ const r = remindRead(); r.every = Object.prototype.hasOwnProperty.call(REMIND_EVERY, v) ? String(v) : REMIND_DEFAULT; remindWrite(r); }
+function remindSettingsHTML(){   // v74.164 (the user's word of December 3, 8:30pm ET): a dropdown in the page's own type and pill look, in place of v74.163's pills
+  const e = String(remindRead().every || REMIND_DEFAULT), cur = Object.prototype.hasOwnProperty.call(REMIND_EVERY, e) ? e : REMIND_DEFAULT;   // an earlier build's combined choice shown as the default
+  const opt = v => `<option value="${v}"${v === cur ? ' selected' : ''}>${REMIND_EVERY[v]}</option>`;
+  return `<fieldset class="remind-set"><legend><label for="s-remind">Remind me to export a backup</label></legend><select id="s-remind" name="s-remind">${['7', '14', '30', '90', 'off'].map(opt).join('')}</select></fieldset>`;
 }
 function exportReminder(){   // SY12 (v74.64): a quiet reminder to export, once its interval has passed since the last backup, at most once a day
   const r = remindRead(), days = remindDays(r), now = Date.now(), DAY_MS = 864e5;   // fixed: a day in milliseconds
@@ -6046,7 +6179,7 @@ function go(z, opts){
   ui.zone = z; document.body.dataset.zone = z; rememberRealm(z);   // TEMPORARY (item 20b): the realm this move goes to, kept while the switch is on
   if (tallFlag(z) && painterPool() && !tallNowOf(z)) tallFillIn(z);   // arriving before its tall sky is in: the quick still one fills in
   if (tallLater[z] && !(z === 0 && ui.victory)) tallRun(z);   // its new sky waited while you were elsewhere: now
-  navLock = Date.now() + 1600; navHeld = true;
+  navLock = Date.now() + NAV_LOCK_MS; navHeld = true;
   applyCamera(); setInert(); renderRail();
 }
 /* while scrolling, hovered islets don't lift, so they don't flicker as they slide past a resting pointer */
@@ -6061,9 +6194,9 @@ function scrollingNow(src){
   if (z.id === 'zone-0') firmLive();   // and the firmament's (v62)
   if (z.id === 'zone-2') deepLive();   // and the roots' (v64)
   if (!document.body.classList.contains('glass-plain')) document.body.classList.add('glass-plain');   // glass trial (v44)
-  clearTimeout(glassQuiet); glassQuiet = setTimeout(() => document.body.classList.remove('glass-plain'), 140);   // glass trial (v44)
+  clearTimeout(glassQuiet); glassQuiet = setTimeout(() => document.body.classList.remove('glass-plain'), SCROLL_QUIET_MS);   // glass trial (v44)
   clearTimeout(scrollQuiet.get(z));
-  scrollQuiet.set(z, setTimeout(() => { z.classList.remove('is-scrolling'); if (z.id === 'zone-0'){ wakeStars(); firmFlatten(true); tallQuiet(0); } if (z.id === 'zone-1'){ skyFlatten(true); tallQuiet(1); } if (z.id === 'zone-2'){ deepFlatten(true); tallQuiet(2); } }, 140));
+  scrollQuiet.set(z, setTimeout(() => { z.classList.remove('is-scrolling'); if (z.id === 'zone-0'){ wakeStars(); firmFlatten(true); tallQuiet(0); } if (z.id === 'zone-1'){ skyFlatten(true); tallQuiet(1); } if (z.id === 'zone-2'){ deepFlatten(true); tallQuiet(2); } }, SCROLL_QUIET_MS));
 }
 /* only stars near the screen pulse or twinkle (one screen above and below, half a screen to each side); the rest hold still, so the browser has
    nothing to keep up for them. Worked out when a scroll stops (they pause while scrolling anyway), after the sky is drawn, and on arriving */
@@ -6081,7 +6214,7 @@ function wakeStars(scope){   // v74.127: scope, the star groups just drawn (else
     if (el.classList.contains('far') !== far) el.classList.toggle('far', far);
   });
 }
-scrollers.forEach((sc, i) => sc.addEventListener('scroll', () => { scrollingNow(sc); if (i === 0){ hideTip(); firmBright(); } if (typeof edgeRule !== 'undefined') edgeRule.see(i, sc.scrollTop, sc.scrollHeight - sc.clientHeight); }, { passive: true }));
+scrollers.forEach((sc, i) => sc.addEventListener('scroll', () => { scrollingNow(sc); placeSoon(i);   /* TEMPORARY (item 20b): the place kept at the scroll's end */ if (i === 0){ hideTip(); firmBright(); } if (typeof edgeRule !== 'undefined') edgeRule.see(i, sc.scrollTop, sc.scrollHeight - sc.clientHeight); }, { passive: true }));
 /* Moving between areas with the wheel or trackpad.
    One continuous scroll, glide included, stops at the edge; a new scroll that begins once you're already at the edge
    carries you on. A trackpad glide keeps sending fading steps for seconds after the page stops, so a new swipe often
@@ -6146,10 +6279,10 @@ window.addEventListener('touchstart', e => {
 window.addEventListener('touchend', e => {
   if (!touch || ui.journal) { touch = null; return; }
   const dy = e.changedTouches[0].clientY - touch.y;
-  if (Date.now() - touch.t < 900 && Date.now() > navLock && !navHeld){
+  if (Date.now() - touch.t < SWIPE_MS && Date.now() > navLock && !navHeld){
     const up = realmAbove(ui.zone), down = realmBelow(ui.zone);   // the list's neighbours
-    if (dy > 110 && touch.top && up !== undefined) go(up);
-    else if (dy < -110 && touch.bot && down !== undefined) go(down);
+    if (dy > SWIPE_PX && touch.top && up !== undefined) go(up);
+    else if (dy < -SWIPE_PX && touch.bot && down !== undefined) go(down);
   }
   touch = null;
 }, { passive: true });
@@ -6315,6 +6448,7 @@ function doImport(mode){   // the plan is worked out again first: if anything ch
   const now = importPlan(state, d);
   if (planIds(now) !== planIds(ui.importPlan)){ ui.importPlan = now; ui.importNote = 'Something changed while you were deciding (another device synced), so this is the picture as it is now.'; renderJournal(); return; }
   if (mode === 'add' ? !now.canAdd : !now.canReplace) return;
+  if (mode !== 'add') wholeBase = baseNow();   // i.FF11 (v74.176): the world a replacing import replaces, journaled as its base
   state = normalize(applyImport(state, d, mode, Math.max(Date.now(), newestStamp() + 1)));   // SY2 (v74.14)
   ui.importData = null; ui.importPlan = null; ui.importNote = '';
   if (mode !== 'add') dropAllJournals();   // v74.30 (p.CD108): a replacing import
@@ -6459,18 +6593,19 @@ const A = {
     const n = $('s-newcat'); if (n){ n.value = ''; n.focus(); }
   },
   export: () => exportBackup(),
-  'kept-download': () => { const raw = keptRaw(); if (raw == null) return; saveFile(`aether-unreadable-world-${dayStamp()}.json`, raw); toast('The kept world is downloading'); },   // SL2 (v74.11)
+  'kept-download': () => { const raw = keptRaw(); if (raw == null){ toast('The kept copy was already removed'); renderJournal(); return; }   /* i.FF28 (v74.175): removed in another tab, said so, and Settings drawn as it now stands */ saveFile(`aether-unreadable-world-${dayStamp()}.json`, raw); toast('The kept world is downloading'); },   // SL2 (v74.11)
   'kept-remove': () => { ui.confirm = 'kept'; renderJournal(); },
   'kept-remove-yes': () => { if (!held){ try { worldStore.dropKept(); } catch (e) {} } ui.confirm = null; toast('The kept copy is removed'); renderJournal(); },   // SL10 (v74.11)
-  'kept-records-download': () => { if (!storeKept.length) return; saveFile(`aether-kept-items-${dayStamp()}.json`, JSON.stringify(storeKept, null, 1)); toast('The kept items are downloaded'); },   // p.IX31 (v74.76): the records the database kept aside, each with its store, its key and its value
+  'kept-records-download': () => { if (!storeKept.length){ toast('The kept items were already removed'); renderJournal(); return; }   /* i.FF28 (v74.175): as the kept copy's */ saveFile(`aether-kept-items-${dayStamp()}.json`, JSON.stringify(storeKept, null, 1)); toast('The kept items are downloaded'); },   // p.IX31 (v74.76): the records the database kept aside, each with its store, its key and its value
   'kept-records-remove': () => { ui.confirm = 'kept-records'; renderJournal(); },
-  'kept-records-remove-yes': () => { ui.confirm = null; const db = storeDb; if (held || !db){ renderJournal(); return; } dropKeptRecords(db).then(() => readKept(db)).then(l => { storeKept = l; toast(l.length ? 'The kept items could not be removed' : 'The kept items are removed'); renderJournal(); }); },
+  'kept-records-remove-yes': () => { ui.confirm = null; const db = storeDb; if (held || !db){ renderJournal(); return; } dropKeptRecords(db).then(() => readKept(db)).then(l => { storeKept = l; tellKept(); toast(l.length ? 'The kept items could not be removed' : 'The kept items are removed'); renderJournal(); }); },
   import: () => $('import-file').click(),
   'import-add': () => doImport('add'),
   'import-replace': () => doImport('replace'),   // v71: these two replace the old 'import-yes'
   'import-no': () => { ui.importData = null; ui.importPlan = null; ui.importNote = ''; ui.importChecking = false; renderJournal(); },
   reset: () => { ui.confirm = 'reset'; renderJournal(); },
   'reset-yes': () => {
+    wholeBase = baseNow();   // i.FF11 (v74.176): the world Start over replaces, taken before anything changes, journaled as its base
     keepClear();   // Start over clears the device's record and its session copy (answer 3.3): on its own line, so the save files suite's plant reset-keeps-journals keeps its target
     state = { version: 2, worldName: state.worldName, xp: 0, followId: null, categories: defaultCategories(), quests: [], lastExport: state.lastExport, seenHint: true, xpBy: state.xpBy, deleted: state.deleted || {}, nameAt: state.nameAt, followAt: state.followAt, pristine: false };
     markGone(state);   // v74.115 (p.ON27): the old quests and islands marked deleted in the fresh world before its journal, on a line of their own
@@ -6655,10 +6790,11 @@ window.addEventListener('resize', () => {
 });
 
 /* ================= start ================= */
+const OWL_PLAN_MS = 2000, FIRST_MOVE_MS = 1100, SAYING_EVERY_MS = 50000, START_SAY_MS = 900, START_SAY_LATER_MS = 1300;   // fixed: the start's timings, design values named once (i.FF38, v74.175): the owl's plan for the day after 2 s, a first visit's move to the aether after 1.1 s, the realm's saying changed every 50 s, the start's message about saving after 0.9 s and those about the saved world after 1.3 s, after it
 document.documentElement.style.setProperty('--vh', innerHeight + 'px');
 document.documentElement.style.setProperty('--room', roomK());   // v75 TEMPORARY room switch (B6)
 try { document.documentElement.style.setProperty('--owl', `url(${owlSprite()})`); } catch (e) {}
-setTimeout(owlPlan, 2000);
+setTimeout(owlPlan, OWL_PLAN_MS);
 /* ---- v45 TEMPORARY smoothness check: open the app with #perf at the end of the address. TO REMOVE: delete this block and the one in the styles ---- */
 if (/(^|[#&])perf\b/.test(location.hash)) setTimeout(() => {
   const opts = [['canvas', 'Paintings drawn as canvases (as in v26)'], ['nostreams', 'Stream dashes off'], ['stepflow', 'Trial: dashes fade in 3 steps'], ['still', 'Islands and islets don\u2019t bob'], ['pxbob', 'Trial: bob in whole pixels'], ['nolife', 'Fireflies, moths and owl off'], ['ffstep', 'Trial: fireflies move in steps'], ['noglass', 'Frosted glass off'], ['nosky', 'Sky layers off'], ['nobg', 'Background pictures off']];
@@ -6790,8 +6926,9 @@ const journals = [];   // A (v74.27, G.II,B.4): journals left by tabs that close
   if (saved && !readOnly && !held){   // v74.109 (p.ON8, p.CB22): a whole action journaled before its save (Start over, a replacing import), newer than the stored world, applied first, then only the journals newer than it; with none, every journal merged as before
     const js = []; for (const k of journals){ try { const j = JSON.parse(worldStore.readJournal(k)); if (j) js.push(j); } catch (e) {} }
     const whole = js.filter(j => j.whole && j.world && Array.isArray(j.world.quests)).sort((a, b) => b.at - a.at)[0];   // v74.113 (p.ON28): the newest whole action journaled, whether or not the stored world is newer: a whole journal is left only by a save that never landed (or, rarely, one at a hide, which keeps journals), so the world it made is applied
-    const later = whole && !(whole.at > newestStamp()) ? changedSince(state, whole.at) : null;   // another tab's changes saved after the whole action, kept over it; with none (the journal newer than the stored world), as before
-    if (whole) state = normalize(Object.assign({ version: 2 }, whole.world));
+    const lr = whole && whole.base ? laterFromBase(state, whole) : null;   // i.FF11 (v74.176): a journal with its base gives the action's world with the later changes put back by their content; an older one by their stamps, as before
+    const later = lr ? lr.later : (whole && !(whole.at > newestStamp()) ? changedSince(state, whole.at) : null);   // another tab's changes saved after the whole action, kept over it; with none (the journal newer than the stored world), as before
+    if (whole) state = normalize(Object.assign({ version: 2 }, lr ? lr.world : whole.world));   // i.FF11 (v74.176): the action's world with the later changes put back, where its journal keeps its base
     if (later) state = mergeStates(state, later);
     for (const j of js) if (!j.whole && Array.isArray(j.quests) && (!whole || (j.at || 0) > whole.at)) state = mergeStates(state, Object.assign({ version: 2 }, j));
   } }
@@ -6823,6 +6960,7 @@ function drawZone(z){   // v74.132 (G.VIII,B.2): one realm drawn, as renderAll()
   if (z !== 1 && ui.drawn && !ui.drawn.has(1)) drawZone(1);   // v74.140 (p.BW42): the aether first, whose islands' places the firmament's columns and the roots' ceiling take (rowGeom())
   if (z === 1) renderAether(); else if (z === 0){ firmGlowLater = true; renderFirmament(); firmGlowLater = false; scrollers[0].scrollTop = scrollers[0].scrollHeight; idleDo(glowLater); } else renderRoots();   // v74.134: the firmament's glows left to glowLater()   // the firmament at its foot as it is drawn (p.WS6)
   (ui.drawn || (ui.drawn = new Set())).add(z); markDrawing();
+  if (!tallFlag(z) && !(bgSize[z] && bgSize[z].W)) paintZoneBackdrop(z);   // v74.171: a still sky (reduced motion, or no scroll-driven skies) painted once its realm is drawn: the start asks only of the realms drawn by then, and only the tall skies ask again later
 }
 function paintStartBackdrops(){   // v74.157, alone since v74.158: the start's skies asked only of the realms drawn by then, so none is laid out first for a realm not drawn yet; the others' come once from the later asks a start already makes, after those realms are drawn (aether-app-tests/tests/start_skies_test.py at 300, 1,000 and 6,000 finished quests and slowed four times)
   [1, 0, 2].forEach((i, k) => setTimeout(() => { if (!ui.drawn || ui.drawn.has(i)) paintZoneBackdrop(i); }, 80 * k));   // fixed: paintAetherBackdrop()'s realms, order and spacing
@@ -6830,7 +6968,7 @@ function paintStartBackdrops(){   // v74.157, alone since v74.158: the start's s
 function idleDo(fn){ if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1200 }); else setTimeout(fn, 60); }   // fixed: a slice waits at most 1.2 s for an idle moment (p.WS3), and a browser without idle callbacks a moment (p.WS9)
 const FIRST_IN_MAX_MS = 4000;   // fixed: the longest the rest of the start waits for the first realm's pictures (p.WS7), a bound only: their own load events are waited for first
 function drawAtStart(){   // v74.132: the realm opened on first, then the rest one by one when the page is idle
-  ui.drawn = new Set(); markDrawing(); drawZone(ui.zone); renderRail(); if (DEV) devCounts();
+  ui.drawn = new Set(); markDrawing(); drawZone(ui.zone); restorePlace(ui.zone); renderRail();   /* TEMPORARY (item 20b): the place left in the opened realm, the user's answer 4 of December 3 */  if (DEV) devCounts();
   const next = () => { const z = [1, 0, 2].find(r => !ui.drawn.has(r)); if (z === undefined) return; drawZone(z); idleDo(next); };   // fixed: the realms' order, as the rail lists them from the aether
   const zone = $('zone-' + ui.zone), out = zone ? [...zone.querySelectorAll('img.paint')].filter(i => !(i.complete && i.naturalWidth > 0)) : [];   // v74.133 (p.WS7): the rest drawn once the first realm's pictures are in
   let left = out.length, begun = false; const go = () => { if (begun) return; begun = true; idleDo(next); };   // v74.143: each picture still out waited for by its own load or error, not looked at again and again
@@ -6841,11 +6979,11 @@ drawAtStart();   // v74.132 (G.VIII,B.2): the realm opened on drawn first, the o
 setTimeout(() => { try { makeCloudSprites(); document.documentElement.style.setProperty('--root-tile', `url(${rootTileURL()})`); } catch (e) { console.error(e); } paintStartBackdrops(); drawStreams(); }, 40);   // v74.157: only the realms drawn by then
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawStreams);
 document.body.dataset.zone = ui.zone; sleepZones();   // v74.132 (p.WS6): the firmament is scrolled to its foot when it is drawn (drawZone())
-if (firstVisit && !reduced) setTimeout(() => go(1), 1100);
+if (firstVisit && !reduced) setTimeout(() => go(1), FIRST_MOVE_MS);
 startSync();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)))   // the Service worker card (v74.42): offline after a first visit
   navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});   // never on a file opened directly; a missing sw.js changes nothing
-setInterval(() => { if (!document.hidden && !ui.journal) rotateSayings(ui.zone, true); }, 50000);
+setInterval(() => { if (!document.hidden && !ui.journal) rotateSayings(ui.zone, true); }, SAYING_EVERY_MS);
 setInterval(() => { if (!document.hidden) checkPhase(); }, 60000);   // F20 (item 16b, v74.159): never while the tab is hidden, where it repainted every sky in the background; a page seen again checks at once (the next line)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkPhase(); });
 addEventListener('pagehide', () => { closing = true; }); addEventListener('pageshow', () => { closing = false; }); document.addEventListener('visibilitychange', () => { closing = document.hidden; });   // v74.110, v74.111 (p.ON18): registered before the close's save below, so it runs first; a page hides before it goes, and its hide's save is read-free too
@@ -6854,10 +6992,11 @@ addEventListener('pagehide', flushLockSave);   // v74.118 (p.ON35): after flushP
 addEventListener('pagehide', refreshCopy); document.addEventListener('visibilitychange', () => { if (document.hidden) refreshCopy(); });   // item 13, Phase 3 (v74.80, v74.81): the way back: a moved world's copy in Web Storage refreshed after SL7's flush, on a line of its own so SL7's line and its planted faults stay as they were
 hearTabs(); addEventListener('storage', mergeOtherTab);   // GB3 (v74.9): another tab's save of this world is merged in
 addEventListener('storage', syncFromOtherTab);   // SY5 (v74.13): another tab's sync settings are followed
-if (!canSave) setTimeout(() => toast("This browser isn't letting the page save. Export a backup in Settings before closing."), 900);
-if (unreadable) setTimeout(() => toast(unreadable === 2 ? HELD_SAY : "Your saved world couldn't be read, so this is a fresh start. The old one is kept as it was, in this browser: Settings can download it."), 1300);   // SL1 (v74.10)
+addEventListener('storage', e => { if (e.key === KEPT_KEY && ui.journal && ui.journal.type === 'settings' && !typingInJournal()) renderJournal(); });   // i.FF28 (v74.175): the kept copy removed or kept in another tab redraws this tab's open Settings
+if (!canSave) setTimeout(() => toast("This browser isn't letting the page save. Export a backup in Settings before closing."), START_SAY_MS);
+if (unreadable) setTimeout(() => toast(unreadable === 2 ? HELD_SAY : "Your saved world couldn't be read, so this is a fresh start. The old one is kept as it was, in this browser: Settings can download it."), START_SAY_LATER_MS);   // SL1 (v74.10)
 if (!firstVisit && !refused && !unreadable && !DEV) setTimeout(exportReminder, REMIND_AFTER_MS);   // SY12 (v74.64): a backup reminder when one is due
-if (refused) setTimeout(() => toast(REFUSED_SAY), 1300);   // SL14 (v74.62): told at the start, as an unreadable world is
+if (refused) setTimeout(() => toast(REFUSED_SAY), START_SAY_LATER_MS);   // SL14 (v74.62): told at the start, as an unreadable world is
 })();
 </script>
 </body>
